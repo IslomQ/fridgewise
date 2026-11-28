@@ -9,6 +9,7 @@ A shared household inventory and grocery app. Scan products, record expiry dates
 - Accounts, households, invite codes and invite links, and owner / member / viewer roles
 - Barcode scanning with the camera or from a photo (EAN-13, UPC, QR, GS1 DataMatrix with expiry date and batch number)
 - Product lookup in Open Food Facts plus a product catalogue shared between FRIDGEWISE households
+- Built-in catalogue of 187 everyday products with English, Uzbek and Russian names: type "sut", "молоко" or "milk" and the form fills itself in. The duplicate warning and the receipt reader understand all three languages.
 - Expiry-date OCR: photograph the date, then confirm or edit it. Dates are never guessed.
 - Inventory for the refrigerator, freezer, pantry and medicines, with one record per package
 - Shared shopping list with duplicate-purchase warnings
@@ -36,7 +37,8 @@ A shared household inventory and grocery app. Scan products, record expiry dates
    };
    ```
    The anon key is meant to be public: the database rules decide who can read what.
-5. In **Authentication → URL Configuration**, set the **Site URL** to `https://islomq.github.io/fridgewise/` so confirmation and password-reset emails link back to the app.
+5. Optional but recommended: run [`supabase/seed.sql`](supabase/seed.sql) the same way to load the starter catalogue (187 products) into the shared database.
+6. In **Authentication → URL Configuration**, set the **Site URL** to `https://islomq.github.io/fridgewise/` so confirmation and password-reset emails link back to the app.
 
 Optional for a hackathon demo: under **Authentication → Sign In / Providers → Email**, turn off **Confirm email** so new accounts can log in straight away.
 
@@ -48,6 +50,8 @@ GitHub Pages: **Settings → Pages → Deploy from a branch → `main` / root**.
 
 - `index.html`: the whole app (HTML, CSS and JavaScript, no build step)
 - `config.js`: Supabase connection settings
+- `supabase/catalog.py`: the product catalogue. Edit it, then run `python3 supabase/catalog.py` to regenerate `seed.sql` and the list inside `index.html`
+- `supabase/seed.sql`: loads the catalogue into Supabase
 - `supabase/schema.sql`: tables, row-level security rules, the join and ownership-transfer functions, and realtime setup
 
 ## Not done yet
