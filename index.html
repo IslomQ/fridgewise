@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d5c45">
+<title>FRIDGEWISE</title>
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* FRIDGEWISE — frontend-only build. All data lives in this browser's localStorage. */
+:root{--green:#0d5c45;--green2:#0a4535;--navy:#14213d;--mint:#bdebd6;--lg:#e7f5ee;--bg:#faf8f3;--card:#fff;--ink:#14213d;--muted:#5d6679;--line:#e8e4da;--red:#b3261e;--redbg:#fdeceb;--amber:#8a5300;--ambg:#fff3dc;--blue:#1f4e8c;--bluebg:#e8f0fb;--r:16px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--green)}
+h1,h2,h3{line-height:1.15;margin:0 0 .4em}
+h1{font-size:clamp(24px,5vw,32px);font-weight:800}
+h2{font-size:20px;font-weight:700}
+h3{font-size:16px;font-weight:700}
+.muted{color:var(--muted)}.small{font-size:13.5px}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px);background:var(--navy);color:#fff}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.02em;text-decoration:none;color:#fff;margin-right:auto}
+.logo svg{width:28px;height:28px}
+.logo span small{display:block;font-weight:500;font-size:12px;opacity:.75;letter-spacing:0}
+.iconbtn{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;text-decoration:none}
+.iconbtn .dot{position:absolute;top:4px;right:2px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#ff8a65;color:var(--navy);font-size:11px;font-weight:800;display:grid;place-items:center}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.av{border-radius:50%;object-fit:cover;background:var(--mint);color:var(--green2);display:inline-grid;place-items:center;font-weight:800;flex:none}
+main{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 120px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(6,1fr);align-items:end;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:600;color:var(--muted);text-decoration:none;padding:4px 0;min-height:44px}
+.nav a.on{color:var(--green)}
+.nav a.scan .ring{width:58px;height:58px;margin-top:-28px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(13,92,69,.35);border:4px solid var(--bg)}
+.nav a.scan .ring svg{width:28px;height:28px}
+@media(min-width:900px){
+ .nav{top:64px;right:auto;width:200px;display:flex;flex-direction:column;align-items:stretch;gap:4px;border-top:0;border-right:1px solid var(--line);padding:16px 10px;background:var(--bg)}
+ .nav a{flex-direction:row;gap:12px;font-size:15px;padding:10px 14px;border-radius:12px;min-height:0}
+ .nav a.on{background:var(--lg)}
+ .nav a.scan{order:-1;margin-bottom:10px}
+ .nav a.scan .ring{width:auto;height:auto;margin:0;border:0;background:none;color:inherit;box-shadow:none}
+ .nav a.scan .ring svg{width:22px;height:22px}
+ .nav a.scan{background:var(--green);color:#fff}
+ main{margin-left:200px;padding-bottom:40px}
+}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.stack>*+*{margin-top:12px}
+.sec{margin-top:22px}
+.sec>h2{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sec>h2 a{font-size:14px;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:600;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--green);border-color:var(--green);color:#fff}
+.btn.pri:hover{background:var(--green2)}
+.btn.navy{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.danger{color:var(--red);border-color:#f2c9c5}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid #5fb894;outline-offset:2px}
+label.f{display:block;font-size:14px;font-weight:600;margin-bottom:12px}
+label.f>input,label.f>select,label.f>textarea,.inp{display:block;width:100%;margin-top:5px;min-height:46px;padding:10px 12px;border:1px solid #d6d1c4;border-radius:12px;background:#fff;font-size:16px;font-weight:400}
+label.f textarea{min-height:80px}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;min-height:40px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--green)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 12px}
+.hero{background:var(--green);color:#fff;border-radius:22px;padding:20px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.hero .muted{color:#cfeee0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.stat{background:rgba(255,255,255,.1);border-radius:14px;padding:12px;text-decoration:none;color:#fff;display:block}
+.stat b{display:block;font-size:28px;font-weight:800;line-height:1.1}
+.stat span{font-size:13px;opacity:.85}
+@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.stat:first-child{grid-column:1/-1}}
+.exgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.extile{border-radius:14px;padding:14px;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:#fff;display:block}
+.extile b{font-size:26px;font-weight:800;display:block}
+.extile.red{background:var(--redbg);border-color:#f5cdc9}.extile.amb{background:var(--ambg);border-color:#f1dcae}.extile.blu{background:var(--bluebg);border-color:#cddbf0}
+.qa{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.qa button,.qa a{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px;border-radius:14px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:15px;cursor:pointer;text-align:left;text-decoration:none;color:var(--ink);min-height:92px}
+.qa .ic{width:38px;height:38px;border-radius:11px;background:var(--lg);color:var(--green);display:grid;place-items:center}
+.qa .first{background:var(--navy);color:#fff;border-color:var(--navy)}
+.qa .first .ic{background:rgba(255,255,255,.12);color:var(--mint)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap;background:var(--lg);color:var(--green2)}
+.badge.red{background:var(--redbg);color:var(--red)}.badge.amb{background:var(--ambg);color:var(--amber)}.badge.gray{background:#eeece6;color:var(--muted)}.badge.blu{background:var(--bluebg);color:var(--blue)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.tabs button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:600;cursor:pointer;font-size:14px}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.filters .inp{margin:0;min-height:42px}
+.pc{display:flex;gap:12px;padding:12px;border-radius:var(--r);background:#fff;border:1px solid var(--line);cursor:pointer;text-align:left;width:100%}
+.pc:hover{border-color:#bcd9cb}
+.thumb{width:64px;height:64px;border-radius:12px;object-fit:contain;background:#f3f1ea;flex:none;display:grid;place-items:center;font-weight:800;font-size:22px;color:var(--green)}
+.pc .meta{flex:1;display:flex;flex-direction:column;gap:3px}
+.pc .nm{font-weight:700;line-height:1.25}
+.pc .sub{font-size:13px;color:var(--muted)}
+.list>*+*{border-top:1px solid var(--line)}
+.li{display:flex;gap:10px;align-items:center;padding:12px 0;flex-wrap:wrap}
+.li .grow{flex:1 1 160px}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.qty button{width:36px;height:36px;border:0;background:#f4f2ec;cursor:pointer;font-size:18px;font-weight:700}
+.qty span{min-width:34px;text-align:center;font-weight:700}
+.empty{text-align:center;padding:28px 16px;color:var(--muted);border:1.5px dashed #d9d4c7;border-radius:var(--r)}
+.note{padding:12px 14px;border-radius:12px;background:var(--bluebg);color:#173a68;font-size:14px}
+.note.amb{background:var(--ambg);color:#6b4100}
+.note.red{background:var(--redbg);color:#7d1b15}
+#reader{width:100%;max-width:520px;margin:0 auto;border-radius:16px;overflow:hidden;background:#0b1424;min-height:0}
+#reader video{border-radius:16px}
+.scanbox{background:var(--navy);color:#fff;border-radius:22px;padding:20px;text-align:center}
+.scanbox .frame{margin:10px auto 16px;width:min(100%,360px);aspect-ratio:16/9;border-radius:16px;border:2px dashed rgba(189,235,214,.6);display:grid;place-items:center;color:var(--mint)}
+.scanbox .frame svg{width:64px;height:64px;stroke-width:1.4}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #bcd9cb;background:var(--lg);font-weight:700;cursor:pointer;color:var(--green2)}
+.chip.on{background:var(--green);color:#fff}
+table.nut{width:100%;border-collapse:collapse;font-size:14px}
+table.nut td{padding:7px 0;border-bottom:1px solid var(--line)}
+table.nut td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.src{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:#eeece6;color:var(--muted)}
+.src.off{background:#fff0d6;color:#7a4b00}
+.mbk{position:fixed;inset:0;z-index:50;background:rgba(15,22,40,.5);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.mbox{background:var(--bg);width:min(100%,620px);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.mbk{align-items:center;padding:20px}.mbox{border-radius:22px}}
+.mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:60;background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:90vw}
+.auth{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);background:var(--navy)}
+@media(min-width:900px){.auth{grid-template-columns:1fr 1fr}}
+.auth .side{padding:clamp(28px,6vw,72px);color:#fff;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.auth .side h1{font-size:clamp(30px,5vw,48px)}
+.auth .side p{color:#c9d3e6;max-width:460px;margin:0}
+.auth .pane{background:var(--bg);padding:clamp(24px,5vw,64px);display:flex;align-items:center;justify-content:center}
+.auth .pane>div{width:min(100%,400px)}
+.fridgeart{width:min(100%,360px)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#ece9e0;border-radius:12px;padding:4px;margin-bottom:18px}
+.seg button{min-height:40px;border:0;background:none;border-radius:9px;font-weight:700;cursor:pointer}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.code{font-size:28px;font-weight:800;letter-spacing:.18em;font-variant-numeric:tabular-nums;color:var(--green2)}
+.feed{font-size:14px}
+.feed .li{padding:9px 0}
+.prog{height:6px;border-radius:3px;background:#e3e0d6;overflow:hidden}.prog i{display:block;height:100%;background:var(--green);transition:width .2s}
+.hide{display:none!important}
+@media (prefers-reduced-motion:no-preference){.mbox{animation:up .18s ease-out}@keyframes up{from{transform:translateY(16px);opacity:0}}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="fileScan" class="hide"></div>
+<script>
+{
+/* ---------- storage ---------- */
+const KEY='fridgewise_v1',SK='fw_session';
+const LOC={fridge:'Refrigerator',freezer:'Freezer',pantry:'Pantry',medicine:'Medicines'};
+const CATS=['Dairy','Meat & fish','Fruit & vegetables','Bakery','Drinks','Grains & pasta','Snacks & sweets','Frozen','Condiments & oils','Medicine','Household','Other'];
+const blank=()=>({users:[],households:[],members:[],products:[],items:[],shopping:[],notifs:[],activity:[],saved:[]});
+const CFG=window.FW_CONFIG||{};const CLOUD=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);let sb=null;
+function localLoad(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.users)return Object.assign(blank(),d)}catch(e){}return blank()}
+function load(){return CLOUD?db:localLoad()}
+function save(){if(CLOUD)return cloudSave();try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Could not save — storage is full or blocked')}}
+let db=CLOUD?blank():localLoad();
+let S=null;try{S=JSON.parse(sessionStorage.getItem(SK)||localStorage.getItem(SK)||'null')}catch(e){}
+function setSession(s){S=s;const v=JSON.stringify(s);try{sessionStorage.setItem(SK,v);s?localStorage.setItem(SK,v):localStorage.removeItem(SK)}catch(e){}}
+const ui={loc:'all',q:'',cat:'',exp:'',sort:'expiry',scan:{step:'start'},keep:false,auth:'login',rf:{},pending:false,cam:null};
+function tx(fn){db=load();const r=fn(db);save();return r}
+
+/* ---------- cloud sync (Supabase) ---------- */
+const T={users:['profiles',['id','email']],households:['households',['id','name','owner','code','at']],members:['members',['id','hid','uid','email','role','status','hname']],products:['products',['id','gtin']],items:['items',['id','hid']],shopping:['shopping',['id','hid']],activity:['activity',['id','hid','at']],notifs:['notifs',['id','uid','hid']],saved:['saved',['id','uid']]};
+const ORDER=Object.keys(T);
+let snap={},chain=Promise.resolve(),pending=0,pullWanted=false,pt=null,subscribed=false;
+function toRow(k,o){const cols=T[k][1],r={d:{}};for(const c of cols)r[c]=o[c]??null;for(const[x,v]of Object.entries(o))if(!cols.includes(x)&&x!=='pw'&&x!=='salt')r.d[x]=v;return r}
+function fromRow(k,r){const o={...(r.d||{})};for(const c of T[k][1])if(r[c]!=null)o[c]=r[c];return o}
+function snapAll(){snap={};for(const k of ORDER)snap[k]=new Map(db[k].map(o=>[o.id,JSON.stringify(toRow(k,o))]))}
+function cloudSave(){if(!sb||!S)return;const ops=[],dels=[];
+ for(const k of ORDER){const cur=new Map(db[k].filter(o=>o.id).map(o=>[o.id,JSON.stringify(toRow(k,o))])),old=snap[k]||new Map(),ins=[],upd=[];
+  for(const[id,j]of cur){if(!old.has(id))ins.push(JSON.parse(j));else if(old.get(id)!==j)upd.push(JSON.parse(j))}
+  const del=[...old.keys()].filter(id=>!cur.has(id)),t=T[k][0];
+  if(ins.length)ops.push(()=>sb.from(t).insert(ins));
+  for(const r of upd)ops.push(()=>sb.from(t).update(r).eq('id',r.id));
+  if(del.length)dels.unshift(()=>sb.from(t).delete().in('id',del));
+  snap[k]=cur}
+ const all=[...ops,...dels];if(!all.length)return;pending++;setSync('saving');
+ chain=chain.then(async()=>{for(const op of all){const{error}=await op();if(error){console.error(error);toast('Sync problem: '+error.message);pullWanted=true;break}}})
+  .catch(e=>{toast('Offline — changes could not be saved');pullWanted=true})
+  .finally(()=>{pending--;if(!pending){setSync('');if(pullWanted)schedulePull()}})}
+async function pull(){const get=async q=>{const{data,error}=await q;if(error)throw error;return data||[]},f=t=>sb.from(t).select('*');
+ const[pr,hs,ms]=await Promise.all([get(f('profiles')),get(f('households')),get(f('members'))]);
+ const[it,sh,ac,no,sv]=await Promise.all([get(f('items')),get(f('shopping')),get(f('activity').order('at',{ascending:false}).limit(400)),get(f('notifs').eq('uid',S.uid)),get(f('saved').eq('uid',S.uid))]);
+ const pids=[...new Set(it.map(r=>r.d&&r.d.pid).filter(Boolean))];let pd=[];for(let i=0;i<pids.length;i+=150)pd=pd.concat(await get(f('products').in('id',pids.slice(i,i+150))));
+ const n={users:pr,households:hs,members:ms,products:pd,items:it,shopping:sh,activity:ac.reverse(),notifs:no,saved:sv};
+ for(const k of ORDER)db[k]=n[k].map(r=>fromRow(k,r));snapAll()}
+function schedulePull(){pullWanted=true;clearTimeout(pt);pt=setTimeout(async()=>{if(pending||!S)return;pullWanted=false;try{await pull()}catch(e){return}if(busy())ui.pending=true;else render()},350)}
+function setSync(st){const el=document.getElementById('sync');if(el)el.textContent=st==='saving'?'Saving…':''}
+async function startSession(u){const keep=S&&S.uid===u.id?S.hid:null;setSession({uid:u.id,hid:keep});app.innerHTML=loadingHTML('Loading your household…');
+ try{await pull()}catch(e){app.innerHTML=loadingHTML('Could not load data: '+esc(e.message),1);return}
+ if(!user())tx(()=>{db.users.push({id:u.id,email:(u.email||'').toLowerCase(),name:(u.user_metadata&&u.user_metadata.name)||(u.email||'').split('@')[0],avatar:'',prefs:{},at:Date.now()})});
+ if(!subscribed){subscribed=true;sb.channel('fw-live').on('postgres_changes',{event:'*',schema:'public'},()=>schedulePull()).subscribe()}
+ afterLogin()}
+function afterLogin(){if(ui.joinCode&&S&&user()){const c=ui.joinCode;ui.joinCode=null;try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}return doJoin(c)}location.hash=location.hash||'home';render()}
+function loadingHTML(t,err){return `<div style="min-height:100vh;display:grid;place-items:center;background:var(--navy);color:#fff;text-align:center;padding:24px"><div>${LOGO.replace('<svg','<svg style="width:56px;height:56px"')}<p style="font-weight:700">${t}</p>${err?'<button class="btn" onclick="location.reload()">Try again</button>':''}</div></div>`}
+async function boot(){const jp=new URLSearchParams(location.search).get('join');if(jp)ui.joinCode=jp.trim().toUpperCase().slice(0,6);
+ if(!CLOUD){if(S&&user())return afterLogin();return render()}
+ app.innerHTML=loadingHTML('Connecting…');
+ try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js')}catch(e){app.innerHTML=loadingHTML('Could not load the connection library. Check your internet.',1);return}
+ sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
+ sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')setTimeout(()=>openModal(`${mhead('Set a new password')}<form data-f="newpw"><label class="f">New password<input name="pw" type="password" minlength="6" required autocomplete="new-password"></label><button class="btn pri block">Save password</button></form>`),400)});
+ let session=null;try{session=(await sb.auth.getSession()).data.session}catch(e){}
+ if(session)return startSession(session.user);setSession(null);render()}
+async function doJoin(code){code=String(code).trim().toUpperCase();
+ if(CLOUD){const{data,error}=await sb.rpc('join_household',{p_code:code});if(error){toast(/No household/.test(error.message)?'No household with that code':error.message);return render()}
+  S.hid=data;setSession(S);await pull();tx(()=>{log('joined the household','');famNotify('family',`${user().name} joined ${hh().name}`)});toast('Joined '+hh().name);location.hash='home';return render()}
+ db=load();const h=db.households.find(x=>x.code===code);if(!h){toast('No household with that code (6 characters)');return render()}
+ if(db.members.some(m=>m.hid===h.id&&m.uid===S.uid&&m.status==='accepted')){S.hid=h.id;setSession(S);return render()}
+ tx(()=>{db.members=db.members.filter(m=>!(m.hid===h.id&&m.status==='pending'&&m.email===user().email));db.members.push({id:uid(),hid:h.id,uid:S.uid,role:'member',status:'accepted',hname:h.name});S.hid=h.id;setSession(S);log('joined the household','');famNotify('family',`${user().name} joined ${h.name}`)});toast('Joined '+h.name);location.hash='home';render()}
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const todayISO=()=>iso(new Date());
+const days=s=>{const[y,m,d]=s.split('-').map(Number);const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(y,m-1,d)-t)/864e5)};
+const fmtD=s=>{if(!s)return '';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})};
+const ago=t=>{const s=(Date.now()-t)/1e3;if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';return Math.floor(s/86400)+' d ago'};
+const money=v=>v==null||isNaN(v)?'—':(+v).toLocaleString(undefined,{maximumFractionDigits:2});
+const user=(id=S&&S.uid)=>db.users.find(u=>u.id===id);
+const uname=id=>(user(id)||{}).name||'Former member';
+const hh=()=>db.households.find(h=>h.id===S.hid);
+const myMem=()=>db.members.filter(m=>m.uid===S.uid);
+const hhMembers=(hid=S.hid)=>db.members.filter(m=>m.hid===hid&&m.status==='accepted');
+const role=()=>((db.members.find(m=>m.hid===S.hid&&m.uid===S.uid&&m.status==='accepted'))||{}).role;
+const canEdit=()=>['owner','member'].includes(role());
+const prod=id=>db.products.find(p=>p.id===id)||{name:'Unknown product'};
+const pname=i=>prod(i.pid).name;
+const active=()=>db.items.filter(i=>i.hid===S.hid&&i.status==='active');
+const prefs=id=>Object.assign({expiry:true,shopping:true,family:true,days:3},(user(id)||{}).prefs||{});
+function expState(i){if(!i.exp)return 'none';const d=days(i.exp);if(d<0)return 'expired';if(d===0)return 'today';if(d<=prefs(S.uid).days)return 'soon';return 'ok'}
+function expBadge(i){const s=expState(i);if(s==='none')return `<span class="badge gray">${i.expUnknown?'Expiry unknown':'No date recorded'}</span>`;const d=days(i.exp);
+ if(s==='expired')return `<span class="badge red">Recorded date passed ${-d} d ago</span>`;
+ if(s==='today')return `<span class="badge red">Recorded date is today</span>`;
+ if(s==='soon')return `<span class="badge amb">Date in ${d} day${d>1?'s':''}</span>`;
+ return `<span class="badge">Exp ${esc(fmtD(i.exp))}</span>`}
+const toks=s=>String(s||'').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+function matchInv(name){const q=toks(name).filter(t=>t.length>=3);if(!q.length)return[];return active().filter(i=>{const p=prod(i.pid);const t=toks(p.name+' '+(p.cat||''));return q.every(w=>t.some(x=>x.startsWith(w)||w.startsWith(x)&&x.length>=4))})}
+function log(action,item){db.activity.push({id:uid(),hid:S.hid,uid:S.uid,action,item,at:Date.now()});if(db.activity.length>800)db.activity=db.activity.slice(-600)}
+function famNotify(type,msg){for(const m of hhMembers()){if(m.uid===S.uid)continue;if(prefs(m.uid)[type]===false)continue;db.notifs.push({id:uid(),uid:m.uid,hid:S.hid,type,msg,read:false,at:Date.now()})}}
+async function sha(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return 'w'+h}}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}
+const scripts={};
+function loadScript(src){return scripts[src]||(scripts[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete scripts[src];no(new Error('Could not load '+src))};document.head.appendChild(s)}))}
+const P={home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',box:'M3 7l9-4 9 4-9 4-9-4zm0 0v10l9 4 9-4V7M12 11v10',scan:'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 9v6M10 9v6M13 9v6M17 9v6',cart:'M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6M9 20h.01M17 20h.01',users:'M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8',user:'M20 21v-1a6 6 0 0 0-6-6h-4a6 6 0 0 0-6 6v1M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',bell:'M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a2 2 0 0 0 3.4 0',plus:'M12 5v14M5 12h14',receipt:'M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6M9 16h3',camera:'M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',x:'M6 6l12 12M18 6L6 18',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',leaf:'M5 19c0-9 6-14 15-14 0 9-5 15-14 15M5 19l7-7',userplus:'M15 21v-1a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v1M8.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M16 11h6',check:'M5 12l5 5 9-10',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z'};
+const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+function av(u,s=40){if(!u)return '';return u.avatar?`<img class="av" src="${esc(u.avatar)}" alt="" width="${s}" height="${s}" style="width:${s}px;height:${s}px">`:`<span class="av" style="width:${s}px;height:${s}px;font-size:${s*.4}px">${esc((u.name||'?').trim()[0]||'?').toUpperCase()}</span>`}
+function thumb(p,s=64){return p.img?`<img class="thumb" src="${esc(p.img)}" alt="" style="width:${s}px;height:${s}px" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'thumb',textContent:'${esc((p.name||'?')[0]).replace(/\\/g,'')}'}))">`:`<span class="thumb" style="width:${s}px;height:${s}px">${esc((p.name||'?').trim()[0]||'?').toUpperCase()}</span>`}
+const LOGO=`<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="2" width="18" height="28" rx="4" fill="#bdebd6"/><path d="M7 13h18" stroke="#14213d" stroke-width="2"/><path d="M11 6v4M11 17v6" stroke="#0d5c45" stroke-width="2.4" stroke-linecap="round"/><path d="M17 22c0-4 3-6 6-6 0 4-3 6-6 6z" fill="#0d5c45"/></svg>`;
+
+/* ---------- product data ---------- */
+function guessCat(c){c=(c||'').toLowerCase();const m=[[/frozen|surgel/,'Frozen'],[/milk|dair|chees|yog|kefir|butter|cream/,'Dairy'],[/meat|fish|chicken|beef|sausage|seafood/,'Meat & fish'],[/fruit|vegetable|legume/,'Fruit & vegetables'],[/bread|bakery|biscuit|cake/,'Bakery'],[/beverage|drink|water|juice|soda|tea|coffee/,'Drinks'],[/pasta|rice|cereal|grain|flour|noodle/,'Grains & pasta'],[/snack|sweet|chocolate|candy|confection/,'Snacks & sweets'],[/oil|sauce|condiment|spice|vinegar|ketchup|mayonnaise/,'Condiments & oils']];for(const[r,v]of m)if(r.test(c))return v;return 'Other'}
+const catLoc=c=>c==='Frozen'?'freezer':['Dairy','Meat & fish'].includes(c)?'fridge':c==='Medicine'?'medicine':'pantry';
+const NUT=[['energy-kcal_100g','Energy','kcal'],['proteins_100g','Protein','g'],['carbohydrates_100g','Carbohydrates','g'],['sugars_100g','of which sugars','g'],['fat_100g','Fat','g'],['salt_100g','Salt','g'],['fiber_100g','Fibre','g']];
+function pickN(n){if(!n)return null;const o={};let any=false;for(const[k]of NUT)if(n[k]!=null&&n[k]!==''){o[k]=+n[k];any=true}return any?o:null}
+async function lookup(raw){
+ let code=String(raw).replace(/\D/g,'');if(code.length===14&&code[0]==='0')code=code.slice(1);
+ const local=db.products.find(p=>p.gtin&&p.gtin.replace(/^0+/,'')===code.replace(/^0+/,''));
+ if(local)return {...local,pid:local.id,found:'local'};
+ if(CLOUD&&code){try{const{data}=await sb.from('products').select('*').eq('gtin',code).limit(1);if(data&&data[0]){const p=fromRow('products',data[0]);if(!db.products.some(x=>x.id===p.id)){db.products.push(p);snap.products&&snap.products.set(p.id,JSON.stringify(toRow('products',p)))}return {...p,pid:p.id,found:'shared'}}}catch(e){}}
+ if(code.length<8)return {gtin:code,found:'none'};
+ try{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),9000);
+  const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,brands,categories,image_front_small_url,quantity,ingredients_text,allergens_tags,nutriments,manufacturing_places,serving_size`,{signal:ctl.signal});clearTimeout(t);
+  const j=await r.json();
+  if(j.status===1&&j.product){const p=j.product;const cat=guessCat(p.categories);return {gtin:code,name:p.product_name||'',brand:(p.brands||'').split(',')[0].trim(),cat,img:p.image_front_small_url||'',size:p.quantity||'',ingredients:p.ingredients_text||'',allergens:(p.allergens_tags||[]).map(a=>a.replace(/^[a-z]{2}:/,'')).join(', '),nutr:pickN(p.nutriments),maker:p.manufacturing_places||'',serving:p.serving_size||'',src:'Open Food Facts',found:'off'}}
+  return {gtin:code,found:'none'}}catch(e){return {gtin:code,found:'error'}}}
+
+/* ---------- GS1 + OCR date parsing ---------- */
+function gs1Date(s){if(!/^\d{6}$/.test(s))return null;const y=2000+ +s.slice(0,2),m=+s.slice(2,4),d=+s.slice(4,6);if(m<1||m>12)return null;return d===0?iso(new Date(y,m,0)):ymd(y,m,d)}
+function parseGS1(raw){let s=String(raw).replace(/^\](d2|C1|Q3|e0)/,'');const o={};const GS='\x1d';
+ if(/\(\d{2,4}\)/.test(s)){const re=/\((\d{2,4})\)([^(]*)/g;let m;while((m=re.exec(s))){const v=m[2].trim();if(m[1]==='01')o.gtin=v;if(m[1]==='17')o.exp=v;if(m[1]==='15'&&!o.exp)o.bb=v;if(m[1]==='10')o.batch=v}}
+ else if(/^01\d{14}/.test(s)){let i=0;while(i<s.length){if(s[i]===GS){i++;continue}const ai=s.substr(i,2);i+=2;
+  if(ai==='01'){o.gtin=s.substr(i,14);i+=14}else if(['11','13','15','16','17'].includes(ai)){const v=s.substr(i,6);if(ai==='17')o.exp=v;if(ai==='15')o.bb=v;i+=6}
+  else if(ai==='10'||ai==='21'){let j=s.indexOf(GS,i);if(j<0)j=s.length;if(ai==='10')o.batch=s.slice(i,j);i=j+1}else break}}
+ if(!o.gtin)return null;o.expISO=gs1Date(o.exp||'')||null;o.bbISO=gs1Date(o.bb||'')||null;return o}
+function ymd(y,m,d){y=+y;if(y<100)y+=2000;m=+m;d=+d;if(!(m>=1&&m<=12&&d>=1&&d<=31&&y>=2000&&y<=2100))return null;const dt=new Date(y,m-1,d);return dt.getMonth()===m-1?iso(dt):null}
+function eom(y,m){y=+y;if(y<100)y+=2000;m=+m;if(!(m>=1&&m<=12&&y>=2000&&y<=2100))return null;return iso(new Date(y,m,0))}
+const MONS=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+function findDates(raw){
+ const T=String(raw).toUpperCase().replace(/[|\\]/g,'/').replace(/[ \t]+/g,' ').replace(/(\d)[ ]?([\/.\-])[ ]?(?=\d)/g,'$1$2');
+ const M='(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*\\.?';
+ const pats=[[/(\d{4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})/g,m=>ymd(m[1],m[2],m[3])],
+  [/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4}|\d{2})(?!\d)/g,m=>ymd(m[3],m[2],m[1])],
+  [new RegExp('(\\d{1,2})[ \\-/.]?'+M+'[ \\-/.]?(\\d{4}|\\d{2})(?!\\d)','g'),m=>ymd(m[3],MONS.indexOf(m[2])+1,m[1])],
+  [new RegExp(M+'[ \\-/.]?(\\d{4})(?!\\d)','g'),m=>eom(m[2],MONS.indexOf(m[1])+1)],
+  [/(?<!\d)(\d{1,2})[\/.\-](\d{4})(?!\d)/g,m=>eom(m[2],m[1])],
+  [/(?<!\d)(20\d{2})[\/.\-](\d{1,2})(?![\d\/.\-])/g,m=>eom(m[1],m[2])]];
+ const used=[],out=[];
+ for(const[re,fn]of pats){let m;while((m=re.exec(T))){const a=m.index,b=a+m[0].length;if(used.some(([x,y])=>a<y&&b>x))continue;const d=fn(m);if(!d)continue;used.push([a,b]);
+  const before=T.slice(Math.max(0,a-30),a);const li=r=>{let k=-1;for(const x of before.matchAll(r))k=x.index;return k};
+  const e=li(/EXP|USE ?BY|BEST ?BEF|\bBBE?\b|GODEN|ГОДЕН|YAROQ|СРОК|SROK|ДО:?\s*$/g),p=li(/MFG|MFD|PROD|PKD|PACKED|MANUF|ИЗГОТ|ISHLAB|DATA IZG/g);
+  out.push({d,kind:e<0&&p<0?'date':e>p?'expiry':'made',txt:m[0]})}}
+ const seen=new Set(),res=out.filter(x=>!seen.has(x.d)&&seen.add(x.d));
+ const un=res.filter(x=>x.kind==='date');if(un.length>1&&!res.some(x=>x.kind==='expiry')){un.sort((a,b)=>b.d.localeCompare(a.d));un[0].kind='likely'}
+ const rank={expiry:0,likely:1,date:2,made:3};return res.sort((a,b)=>rank[a.kind]-rank[b.kind]||b.d.localeCompare(a.d))}
+async function ocr(file,onp){
+ await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+ const r=await Tesseract.recognize(file,'eng',{logger:m=>{if(m.status==='recognizing text'&&onp)onp(m.progress)}});return r.data.text||''}
+function parseReceipt(text){
+ const skip=/(^|[^\p{L}])(TOTAL|JAMI|ИТОГ|CASH|CARD|NAQD|KARTA|NDS|VAT|QQS|CHANGE|SUBTOTAL|TEL|ИНН|STIR|THANK|RAHMAT|CHEK|ЧЕК|KASSIR|КАССИР|SANA|DATE)(?!\p{L})/iu;
+ return text.split('\n').map(l=>l.trim()).filter(l=>/[A-Za-zА-Яа-яЎўҚқҒғҲҳ]{3}/.test(l)&&!skip.test(l)).map(l=>{let price=null,qty=1;
+  const pm=l.match(/(\d[\d ,.]*\d)\s*$/);if(pm){let p=pm[1].replace(/ /g,'');p=/[.,]\d{2}$/.test(p)&&!/[.,]\d{3}$/.test(p)?p.replace(/[.,](?=\d{3})/g,'').replace(',','.'):p.replace(/[.,]/g,'');price=parseFloat(p)||null;l=l.slice(0,pm.index).trim()}
+  const qm=l.match(/(\d+)\s*[xXхХ*]\s*|[xXхХ*]\s*(\d+)/);if(qm){qty=+(qm[1]||qm[2])||1;l=l.replace(qm[0],' ').trim()}
+  return {name:l.replace(/[^\p{L}\p{N} %.,'-]/gu,'').replace(/\s+/g,' ').trim(),price,qty}}).filter(x=>x.name.length>2).slice(0,40)}
+
+/* ---------- recipes ---------- */
+const ING={egg:['egg','tuxum','яйц'],milk:['milk','sut','молок'],cheese:['cheese','pishloq','сыр','brynza'],tomato:['tomat','pomidor','помидор'],onion:['onion','piyoz','лук'],pepper:['pepper','bolgar','перец'],rice:['rice','guruch','рис'],carrot:['carrot','sabzi','морков'],meat:['beef','lamb','mutton','meat','gosht','мяс','говяд','баран'],oil:['oil','sunflower','olive','подсолн'],pasta:['pasta','spaghetti','macaroni','makaron','макарон','penne'],garlic:['garlic','sarimsoq','чеснок'],flour:['flour','muka','мука'],sugar:['sugar','shakar','сахар'],bread:['bread','non','хлеб','toast','baguette'],butter:['butter','sariyog','сливоч'],potato:['potato','kartoshka','картоф'],chicken:['chicken','tovuq','куриц','курин'],yogurt:['yogurt','yoghurt','qatiq','йогурт','kefir'],banana:['banana','банан'],apple:['apple','olma','яблок'],honey:['honey','asal','мёд','мед'],cucumber:['cucumber','bodring','огур']};
+const RECIPES=[
+{id:'omelette',name:'Cheese omelette',time:10,veg:1,al:['egg','dairy'],ing:[['egg','3 eggs'],['milk','2 tbsp milk'],['cheese','30 g cheese'],['butter','1 tsp butter']],steps:['Whisk the eggs with the milk and a pinch of salt.','Melt the butter in a pan over medium heat and pour in the eggs.','When almost set, scatter grated cheese over, fold and serve.']},
+{id:'shakshuka',name:'Shakshuka',time:25,veg:1,al:['egg'],ing:[['egg','4 eggs'],['tomato','4 tomatoes'],['onion','1 onion'],['pepper','1 bell pepper'],['garlic','2 garlic cloves'],['oil','2 tbsp oil']],steps:['Soften chopped onion and pepper in oil for 6–8 minutes.','Add garlic and chopped tomatoes, season, and simmer 10 minutes.','Make 4 wells, crack in the eggs, cover and cook until done to your liking.']},
+{id:'plov',name:'Uzbek plov',time:90,veg:0,al:[],ing:[['rice','500 g rice'],['meat','500 g lamb or beef'],['carrot','500 g carrots'],['onion','2 onions'],['oil','100 ml oil'],['garlic','1 head of garlic']],steps:['Rinse and soak the rice.','Brown the meat in hot oil in a heavy pot, then add sliced onions.','Add carrot strips, cover with water, season and simmer 30 minutes (the zirvak).','Spread rice on top, add water to cover by 1–2 cm, push in the garlic head.','Cook until the water is absorbed, then cover and steam on low for 20 minutes.']},
+{id:'pasta',name:'Tomato pasta',time:20,veg:1,al:['gluten','dairy'],ing:[['pasta','200 g pasta'],['tomato','3 tomatoes'],['garlic','2 garlic cloves'],['oil','2 tbsp oil'],['cheese','grated cheese']],steps:['Boil the pasta in salted water.','Fry garlic in oil, add chopped tomatoes and cook down 8 minutes.','Toss with the pasta and top with cheese.']},
+{id:'pancakes',name:'Pancakes',time:20,veg:1,al:['egg','dairy','gluten'],ing:[['flour','200 g flour'],['egg','2 eggs'],['milk','300 ml milk'],['sugar','1 tbsp sugar'],['butter','butter for the pan']],steps:['Whisk flour, sugar, eggs and milk into a smooth batter.','Cook ladlefuls in a buttered pan until bubbles appear, flip and finish.']},
+{id:'toastie',name:'Grilled cheese sandwich',time:10,veg:1,al:['dairy','gluten'],ing:[['bread','2 slices of bread'],['cheese','2 slices of cheese'],['butter','butter']],steps:['Butter the outside of the bread and fill with cheese.','Toast in a pan over medium heat until golden on both sides.']},
+{id:'soup',name:'Vegetable soup',time:40,veg:1,al:[],ing:[['potato','3 potatoes'],['carrot','2 carrots'],['onion','1 onion'],['tomato','2 tomatoes'],['oil','1 tbsp oil']],steps:['Soften diced onion and carrot in oil.','Add diced potato, tomato and 1.2 l water; season.','Simmer 25 minutes until tender.']},
+{id:'chickenrice',name:'Chicken & rice bowl',time:35,veg:0,al:[],ing:[['chicken','300 g chicken'],['rice','200 g rice'],['onion','1 onion'],['pepper','1 bell pepper'],['oil','1 tbsp oil']],steps:['Cook the rice.','Fry sliced chicken in oil until cooked through, then add onion and pepper.','Serve over the rice.']},
+{id:'yogurtbowl',name:'Yogurt fruit bowl',time:5,veg:1,al:['dairy'],ing:[['yogurt','200 g yogurt'],['banana','1 banana'],['apple','1 apple'],['honey','1 tsp honey']],steps:['Slice the fruit, spoon over the yogurt and drizzle with honey.']},
+{id:'achichuk',name:'Achichuk salad',time:10,veg:1,al:[],ing:[['tomato','3 tomatoes'],['onion','1 onion'],['cucumber','1 cucumber (optional)']],steps:['Slice onion very thinly and rinse in cold water.','Slice tomatoes, mix with onion, season with salt and pepper.']},
+{id:'friedrice',name:'Egg fried rice',time:20,veg:1,al:['egg'],ing:[['rice','2 cups cooked rice'],['egg','2 eggs'],['carrot','1 carrot'],['onion','1 onion'],['oil','2 tbsp oil']],steps:['Fry diced onion and carrot in oil.','Push aside, scramble the eggs, then add the rice and stir-fry until hot.']}];
+function haveIng(k){const kw=ING[k]||[k];return active().filter(i=>i.loc!=='medicine').find(i=>toks(pname(i)).some(t=>kw.some(w=>t.startsWith(w))))}
+const ingLabel=k=>k[0].toUpperCase()+k.slice(1);
+
+/* ---------- notifications ---------- */
+function refreshNotifs(){const p=prefs(S.uid);if(!p.expiry)return;const add=[];
+ for(const i of active()){const s=expState(i),n=pname(i);let msg=null,k=s==='today'?'expired':s;
+  if(s==='expired'||s==='today')msg=`${n}: recorded expiry date ${s==='today'?'is today':'has been reached ('+fmtD(i.exp)+')'}`;
+  else if(s==='soon')msg=`${n}: recorded expiry date is approaching (${fmtD(i.exp)})`;
+  else if(s==='none'&&i.loc==='fridge'&&!i.expUnknown)msg=`${n} in the refrigerator has no expiry date recorded`;
+  if(!msg)continue;const key=i.id+':'+k;if(!db.notifs.some(x=>x.uid===S.uid&&x.key===key))add.push({id:uid(),uid:S.uid,hid:S.hid,type:'expiry',key,msg,read:false,at:Date.now()})}
+ if(add.length)tx(d=>{for(const a of add)if(!d.notifs.some(x=>x.uid===S.uid&&x.key===a.key))d.notifs.push(a);const mine=d.notifs.filter(x=>x.uid===S.uid);if(mine.length>200){const cut=new Set(mine.slice(0,mine.length-200).map(x=>x.id));d.notifs=d.notifs.filter(x=>!cut.has(x.id))}})}
+const unread=()=>db.notifs.filter(n=>n.uid===S.uid&&n.hid===S.hid&&!n.read).length;
+
+/* ---------- rendering ---------- */
+const app=$('#app');
+function route(){return (location.hash.slice(1)||'home')}
+function render(){
+ if(!S||!user()){setSession(null);return renderAuth()}
+ const acc=myMem().filter(m=>m.status==='accepted');
+ if(!acc.some(m=>m.hid===S.hid)){if(acc.length){S.hid=acc[0].hid;setSession(S)}else return renderSetup()}
+ refreshNotifs();
+ const r=route(),v=V[r]?r:'home';
+ const h=hh(),u=user(),n=unread();
+ app.innerHTML=`<header class="top"><a class="logo" href="#home">${LOGO}<span>FRIDGEWISE<small>${esc(h.name)}</small></span></a>
+ <span id="sync" class="small" style="color:var(--mint)" aria-live="polite"></span><a class="iconbtn" href="#notifications" aria-label="Notifications, ${n} unread">${ic('bell')}${n?`<span class="dot">${n>99?'99+':n}</span>`:''}</a>
+ <a class="iconbtn" href="#profile" aria-label="Profile">${av(u,36)}</a></header>
+ <main id="view">${V[v]()}</main>
+ <nav class="nav">${[['home','Home','home'],['inventory','Inventory','box'],['scan','Scan','scan'],['shopping','Shopping','cart'],['family','Family','users'],['profile','Profile','user']].map(([k,l,i])=>`<a href="#${k}" class="${k===v||(k==='inventory'&&v==='usefirst')?'on':''} ${k==='scan'?'scan':''}">${k==='scan'?`<span class="ring">${ic(i)}</span>`:ic(i)}<span>${l}</span></a>`).join('')}</nav>`;
+ if(A[v])A[v]();
+}
+function busy(){const a=document.activeElement;return ui.cam||$('#modal').innerHTML||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=='checkbox')}
+window.addEventListener('storage',e=>{if(CLOUD||e.key!==KEY)return;db=load();if(busy()){ui.pending=true;return}render()});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(ui.pending&&!busy()){ui.pending=false;render()}},150));
+window.addEventListener('hashchange',()=>{const r=route();if(r!=='scan'){stopCam()}if(r==='scan'&&!ui.keep)ui.scan={step:'start'};ui.keep=false;closeModal(true);render();window.scrollTo(0,0)});
+function go(r,keep){ui.keep=!!keep;if(route()===r){if(r!=='scan')stopCam();render();window.scrollTo(0,0)}else location.hash=r}
+
+/* auth */
+function renderAuth(){const L=ui.auth==='login';
+ app.innerHTML=`<div class="auth"><div class="side">${LOGO.replace('<svg','<svg style="width:56px;height:56px"')}<h1>Know what's at home before you buy more.</h1><p>FRIDGEWISE keeps one shared inventory for your household: scan products, record expiry dates, and get a warning before someone buys a third bottle of oil.</p>
+ <svg class="fridgeart" viewBox="0 0 360 180" aria-hidden="true"><rect x="10" y="20" width="110" height="150" rx="14" fill="#1e3157"/><rect x="18" y="28" width="94" height="52" rx="8" fill="#bdebd6"/><rect x="18" y="86" width="94" height="76" rx="8" fill="#e7f5ee"/><rect x="28" y="40" width="18" height="30" rx="4" fill="#fff"/><rect x="52" y="48" width="26" height="22" rx="4" fill="#0d5c45"/><circle cx="92" cy="60" r="10" fill="#ff8a65"/><rect x="28" y="100" width="70" height="8" rx="4" fill="#0d5c45" opacity=".3"/><rect x="28" y="118" width="50" height="8" rx="4" fill="#0d5c45" opacity=".3"/><rect x="140" y="50" width="210" height="44" rx="12" fill="#fff"/><text x="156" y="77" font-size="14" font-weight="700" fill="#14213d" font-family="inherit">You already have 2 bottles of oil</text><rect x="140" y="104" width="150" height="40" rx="12" fill="#0d5c45"/><text x="156" y="129" font-size="14" font-weight="700" fill="#fff" font-family="inherit">Milk · Exp 4 Dec</text></svg></div>
+ <div class="pane"><div><div class="seg" role="tablist"><button data-a="authmode" data-m="login" class="${L?'on':''}">Log in</button><button data-a="authmode" data-m="register" class="${L?'':'on'}">Create account</button></div>
+ <form data-f="${L?'login':'register'}" autocomplete="on">${L?'':'<label class="f">Your name<input name="name" required maxlength="60" autocomplete="name"></label>'}
+ <label class="f">Email<input name="email" type="email" required autocomplete="email"></label>
+ <label class="f">Password<input name="pw" type="password" required minlength="6" autocomplete="${L?'current-password':'new-password'}"></label>
+ <p id="autherr" class="small" style="color:var(--red);min-height:1.2em"></p><button class="btn pri block">${L?'Log in':'Create account'}</button></form>
+ ${L?'<button class="btn ghost sm" style="margin-top:8px" data-a="forgot">Forgot password?</button>':''}
+ ${ui.joinCode?`<div class="note" style="margin-top:14px">You've been invited to a household (code <b>${esc(ui.joinCode)}</b>). Log in or create an account and you'll join it automatically.</div>`:''}
+ <p class="small muted" style="margin-top:18px">${CLOUD?'Your household syncs live between everyone\'s phones.':'Offline demo mode: accounts and data are saved in this browser only. To demo two family members, open a second tab and log in as another person.'}</p></div></div></div>`}
+function renderSetup(){const u=user();const inv=db.members.filter(m=>m.status==='pending'&&m.email===u.email);
+ app.innerHTML=`<header class="top"><a class="logo" href="#home">${LOGO}<span>FRIDGEWISE<small>Welcome, ${esc(u.name)}</small></span></a><button class="btn sm" data-a="logout">Log out</button></header>
+ <main style="margin:0 auto;max-width:720px"><h1>Set up your household</h1><p class="muted">Everyone in a household shares one inventory and one shopping list.</p>
+ ${inv.length?`<div class="card stack" style="margin-bottom:14px"><h2>Invitations for you</h2>${inv.map(m=>`<div class="row between"><span><b>${esc((db.households.find(h=>h.id===m.hid)||{}).name||m.hname)}</b> <span class="badge gray">${esc(m.role)}</span></span><span class="row"><button class="btn sm pri" data-a="accept" data-id="${m.id}">Accept</button><button class="btn sm" data-a="decline" data-id="${m.id}">Decline</button></span></div>`).join('')}</div>`:''}
+ <div class="grid"><form class="card" data-f="createhh"><h2>Create a household</h2><p class="small muted">You'll be the owner and can invite family members.</p><label class="f">Household name<input name="name" required maxlength="50" placeholder="e.g. Qurbonov family"></label><button class="btn pri block">Create household</button></form>
+ <form class="card" data-f="join"><h2>Join with a code</h2><p class="small muted">Ask the household owner for the 6-character invite code.</p><label class="f">Invite code<input name="code" required maxlength="6" value="${esc(ui.joinCode||'')}" style="text-transform:uppercase;letter-spacing:.2em"></label><button class="btn navy block">Join household</button></form></div></main>`}
+
+/* views */
+const V={},A={};
+V.home=()=>{const u=user(),h=hh(),it=active(),cnt=l=>it.filter(i=>i.loc===l).length,st=it.map(expState),n=k=>st.filter(s=>s===k).length;
+ const sh=db.shopping.filter(s=>s.hid===S.hid),open=sh.filter(s=>s.status==='open'),dups=open.filter(s=>matchInv(s.name).length),low=it.filter(i=>i.stock==='low'||i.stock==='out'),recent=sh.filter(s=>s.status==='bought').sort((a,b)=>b.boughtAt-a.boughtAt).slice(0,3);
+ const first=it.filter(i=>i.exp).sort((a,b)=>a.exp.localeCompare(b.exp)).slice(0,3);
+ const ed=canEdit();
+ return `<section class="hero"><div class="row between"><div><h1 style="margin:0">Hi, ${esc(u.name.split(' ')[0])}</h1><div class="muted">${esc(h.name)} · ${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</div></div></div>
+ <div class="stats"><a class="stat" href="#inventory" data-a="setloc" data-l="all"><b>${it.length}</b><span>Products at home</span></a><a class="stat" data-a="setloc" data-l="fridge" href="#inventory"><b>${cnt('fridge')}</b><span>Refrigerator</span></a><a class="stat" data-a="setloc" data-l="freezer" href="#inventory"><b>${cnt('freezer')}</b><span>Freezer</span></a><a class="stat" data-a="setloc" data-l="pantry" href="#inventory"><b>${cnt('pantry')}</b><span>Pantry</span></a><a class="stat" href="#usefirst"><b>${n('soon')+n('today')}</b><span>Dates approaching</span></a></div></section>
+ <section class="sec"><h2>Quick actions</h2><div class="qa">
+ <button class="first" data-a="go" data-r="scan" ${ed?'':'disabled'}><span class="ic">${ic('scan')}</span>Scan product</button>
+ <button data-a="manual" ${ed?'':'disabled'}><span class="ic">${ic('plus')}</span>Add manually</button>
+ <button data-a="receipt" ${ed?'':'disabled'}><span class="ic">${ic('receipt')}</span>Scan receipt</button>
+ <a href="#inventory"><span class="ic">${ic('box')}</span>View inventory</a>
+ <a href="#shopping"><span class="ic">${ic('cart')}</span>Shopping list</a>
+ <a href="#family"><span class="ic">${ic('userplus')}</span>Invite family</a></div></section>
+ <section class="sec"><h2>Expiry overview <a href="#usefirst">Use first</a></h2><div class="exgrid">
+ <a class="extile amb" href="#inventory" data-a="setexp" data-e="soon"><b>${n('soon')}</b>Expiring soon</a>
+ <a class="extile red" href="#inventory" data-a="setexp" data-e="today"><b>${n('today')}</b>Expiring today</a>
+ <a class="extile red" href="#inventory" data-a="setexp" data-e="expired"><b>${n('expired')}</b>Recorded date passed</a>
+ <a class="extile blu" href="#inventory" data-a="setexp" data-e="none"><b>${n('none')}</b>No date recorded</a></div>
+ <p class="small muted">Dates are what your household recorded. A passed date doesn't by itself mean a product is unsafe, and a future date doesn't guarantee it's fine — check the package and its storage instructions.</p></section>
+ ${first.length?`<section class="sec"><h2>Use first <a href="#usefirst">See all</a></h2><div class="grid">${first.map(card).join('')}</div></section>`:''}
+ <section class="sec"><h2>Shopping <a href="#shopping">Open list</a></h2><div class="exgrid">
+ <a class="extile" href="#shopping"><b>${open.length}</b>Items to buy</a><a class="extile amb" href="#shopping"><b>${low.length}</b>Running low</a><a class="extile red" href="#shopping"><b>${dups.length}</b>Possible duplicates</a>
+ <div class="extile"><b>${recent.length}</b>Recently bought<div class="small muted">${recent.map(r=>esc(r.name)).join(', ')||'Nothing yet'}</div></div></div></section>`};
+function card(i){const p=prod(i.pid);return `<button class="pc" data-a="open" data-id="${i.id}">${thumb(p)}<span class="meta"><span class="nm">${esc(p.name)}</span><span class="sub">${esc([p.brand,p.size].filter(Boolean).join(' · '))}</span><span class="row" style="gap:6px">${expBadge(i)}<span class="badge gray">${esc(LOC[i.loc])}</span>${i.stock&&i.stock!=='available'?`<span class="badge amb">${i.stock==='low'?'Running low':'Out of stock'}</span>`:''}</span><span class="sub">Qty ${esc(i.qty)} · added by ${esc(uname(i.by))} · ${esc(fmtD(iso(new Date(i.at))))}</span></span></button>`}
+
+V.inventory=()=>{const cats=[...new Set(active().map(i=>prod(i.pid).cat).filter(Boolean))].sort();
+ return `<div class="row between"><h1 style="margin:0">Inventory</h1>${canEdit()?`<span class="row"><button class="btn sm" data-a="manual">${ic('plus')}Add</button><button class="btn sm pri" data-a="go" data-r="scan">${ic('scan')}Scan</button></span>`:''}</div>
+ <div class="tabs" style="margin-top:12px">${[['all','All'],...Object.entries(LOC)].map(([k,l])=>`<button data-a="setloc" data-l="${k}" class="${ui.loc===k?'on':''}">${l} <span class="muted">${k==='all'?active().length:active().filter(i=>i.loc===k).length}</span></button>`).join('')}</div>
+ <div class="filters"><input class="inp" type="search" placeholder="Search name or brand" data-i="q" value="${esc(ui.q)}" aria-label="Search">
+ <select class="inp" data-c="filt" data-k="cat" aria-label="Category"><option value="">All categories</option>${cats.map(c=>`<option ${ui.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
+ <select class="inp" data-c="filt" data-k="exp" aria-label="Expiry status"><option value="">Any expiry status</option>${[['soon','Expiring soon'],['today','Today'],['expired','Recorded date passed'],['none','No date'],['ok','Later']].map(([k,l])=>`<option value="${k}" ${ui.exp===k?'selected':''}>${l}</option>`).join('')}</select>
+ <select class="inp" data-c="filt" data-k="sort" aria-label="Sort"><option value="expiry" ${ui.sort==='expiry'?'selected':''}>Sort: expiry date</option><option value="recent" ${ui.sort==='recent'?'selected':''}>Sort: recently added</option><option value="name" ${ui.sort==='name'?'selected':''}>Sort: name</option><option value="brand" ${ui.sort==='brand'?'selected':''}>Sort: brand</option></select></div>
+ <div id="invlist">${invList()}</div>`};
+function invList(){let it=active();if(ui.loc!=='all')it=it.filter(i=>i.loc===ui.loc);
+ if(ui.q){const q=ui.q.toLowerCase();it=it.filter(i=>{const p=prod(i.pid);return (p.name+' '+(p.brand||'')).toLowerCase().includes(q)})}
+ if(ui.cat)it=it.filter(i=>prod(i.pid).cat===ui.cat);if(ui.exp)it=it.filter(i=>expState(i)===ui.exp);
+ const s={expiry:(a,b)=>(a.exp||'9999').localeCompare(b.exp||'9999'),recent:(a,b)=>b.at-a.at,name:(a,b)=>pname(a).localeCompare(pname(b)),brand:(a,b)=>(prod(a.pid).brand||'~').localeCompare(prod(b.pid).brand||'~')};it.sort(s[ui.sort]);
+ if(!it.length)return `<div class="empty">${active().length?'No products match these filters.':'Your inventory is empty. Scan a barcode or add a product manually to start.'}</div>`;
+ return `<div class="grid">${it.map(card).join('')}</div>`}
+
+V.usefirst=()=>{const it=active().filter(i=>i.exp).sort((a,b)=>a.exp.localeCompare(b.exp));const f=ui.rf;
+ const act=i=>{const s=expState(i);if(i.loc==='medicine')return s==='expired'||s==='today'?'Recorded date reached. Ask a pharmacist about disposal; do not use without professional advice.':'Keep stored as the packaging says.';return {expired:'Recorded date has passed. Check the package and its storage guidance before deciding.',today:'Recorded date is today — check the package and plan to use or decide today.',soon:'Plan a meal with this soon.',ok:'No action needed yet.'}[s]};
+ let rs=RECIPES.filter(r=>(!f.veg||r.veg)&&!(f.egg&&r.al.includes('egg'))&&!(f.dairy&&r.al.includes('dairy'))&&!(f.gluten&&r.al.includes('gluten'))).map(r=>{const have=r.ing.filter(([k])=>haveIng(k));const soon=have.some(([k])=>{const i=haveIng(k);return i&&['soon','today'].includes(expState(i))});return {r,have:have.length,soon}}).filter(x=>!f.only||x.have>0).sort((a,b)=>b.soon-a.soon||b.have/b.r.ing.length-a.have/a.r.ing.length);
+ return `<h1>Use first</h1><p class="muted">Products ordered by their recorded dates.</p>
+ ${it.length?`<div class="card list">${it.map(i=>{const p=prod(i.pid);return `<div class="li" style="cursor:pointer" data-a="open" data-id="${i.id}">${thumb(p,48)}<div class="grow"><b>${esc(p.name)}</b><div class="small muted">${esc(LOC[i.loc])} · Qty ${esc(i.qty)} · ${esc(fmtD(i.exp))}</div><div class="small">${esc(act(i))}</div></div>${expBadge(i)}</div>`}).join('')}</div>`:'<div class="empty">No products with recorded expiry dates yet.</div>'}
+ <section class="sec"><h2>Recipe ideas from what you have</h2>
+ <div class="chips">${[['only','Uses my items'],['veg','Vegetarian'],['egg','No egg'],['dairy','No dairy'],['gluten','No gluten']].map(([k,l])=>`<button class="chip ${f[k]?'on':''}" data-a="rf" data-k="${k}">${l}</button>`).join('')}</div>
+ <div class="grid" style="margin-top:12px">${rs.map(({r,have,soon})=>{const sv=db.saved.some(s=>s.uid===S.uid&&s.rid===r.id);return `<button class="pc" data-a="recipe" data-id="${r.id}"><span class="thumb" style="background:var(--lg)">${ic('leaf')}</span><span class="meta"><span class="nm">${esc(r.name)}${sv?' ★':''}</span><span class="sub">${r.time} min · ${r.veg?'Vegetarian':'Contains meat'}</span><span class="row" style="gap:6px"><span class="badge ${have===r.ing.length?'':'gray'}">${have}/${r.ing.length} ingredients at home</span>${soon?'<span class="badge amb">Uses items with near dates</span>':''}</span></span></button>`}).join('')||'<div class="empty">No recipes match. Try removing a filter.</div>'}</div>
+ <p class="small muted">Suggestions only match names in your inventory; they don't mean any item is safe to eat. Built-in recipes don't include nutrition values.</p></section>`};
+
+V.scan=()=>{const s=ui.scan;
+ if(!canEdit())return `<h1>Scan</h1><div class="note">Viewers can look at the inventory but can't add products. Ask the household owner to change your role.</div>`;
+ if(s.step==='loading')return `<h1>Scan product</h1><div class="card"><p><b>Looking up ${esc(s.code)}…</b></p><div class="prog"><i style="width:60%"></i></div><p class="small muted">Searching your household's products and Open Food Facts.</p></div>`;
+ if(s.step==='found'){const p=s.pref;
+  if(p.found==='off'||p.found==='local'||p.found==='shared')return `<h1>Is this the product?</h1><div class="card stack"><div class="row" style="align-items:flex-start">${thumb(p,96)}<div style="flex:1"><h2>${esc(p.name||'Unnamed product')}</h2><div class="muted">${esc([p.brand,p.size].filter(Boolean).join(' · '))}</div><div class="row" style="margin-top:6px;gap:6px"><span class="src ${p.found==='off'?'off':''}">${p.found==='off'?'From Open Food Facts':p.found==='shared'?'Added by a FRIDGEWISE household':'Saved in your household'}</span><span class="badge gray">${esc(p.cat||'')}</span></div><div class="small muted" style="margin-top:6px">Barcode ${esc(p.gtin)}</div></div></div>
+  ${s.gs1?gs1Note(s.gs1):''}<p class="small">Check the name and picture against the package in your hand.</p><div class="row"><button class="btn pri" data-a="confirmfound">${ic('check')}Yes, it matches</button><button class="btn" data-a="editfound">No — edit details</button><button class="btn ghost" data-a="go" data-r="scan">Scan again</button></div></div>`;
+  return `<h1>Product not found</h1><div class="card stack"><div class="note ${p.found==='error'?'amb':''}">${p.found==='error'?`Couldn't reach the product database (offline or blocked). You can still add the product yourself.`:`There's no record for barcode <b>${esc(p.gtin)}</b> in Open Food Facts. Many local products aren't listed yet — add it once and your household will recognise it next time.`}</div>${s.gs1?gs1Note(s.gs1):''}<div class="row"><button class="btn pri" data-a="editfound">Enter product details</button>${p.found==='error'?`<button class="btn" data-a="retry">Try again</button>`:''}<button class="btn ghost" data-a="go" data-r="scan">Scan again</button></div></div>`}
+ if(s.step==='form')return addForm(s.pref||{});
+ return `<h1>Scan product</h1><div class="scanbox"><div id="reader" class="${ui.cam?'':'hide'}"></div><div class="frame ${ui.cam?'hide':''}">${ic('scan')}</div>
+ <p style="margin:0 0 14px;color:#c9d3e6">EAN-13, UPC, QR and GS1 DataMatrix codes</p>
+ <div class="row" style="justify-content:center">${ui.cam?`<button class="btn" data-a="stopcam">Stop camera</button>`:`<button class="btn pri" data-a="startcam">${ic('camera')}Start camera</button>`}<label class="btn" style="cursor:pointer">Scan from photo<input type="file" accept="image/*" class="hide" data-c="scanfile"></label></div><p id="camerr" class="small" style="color:#ffb4a8;margin:10px 0 0"></p></div>
+ <div class="grid sec"><form class="card" data-f="code"><h3>Type the barcode</h3><label class="f">Barcode number<input name="code" inputmode="numeric" required placeholder="e.g. 4600605013544"></label><button class="btn navy block">Look up</button></form>
+ <div class="card"><h3>No barcode?</h3><p class="small muted">Loose fruit, home-made food or products without a code.</p><button class="btn block" data-a="manual">Add product manually</button><button class="btn block" style="margin-top:8px" data-a="receipt">Scan a receipt</button></div></div>`};
+function gs1Note(g){return `<div class="note">The code also contains: ${g.expISO?`expiry date <b>${esc(fmtD(g.expISO))}</b> (AI 17)`:''}${!g.expISO&&g.bbISO?`best-before date <b>${esc(fmtD(g.bbISO))}</b> (AI 15)`:''}${g.batch?`${g.expISO||g.bbISO?', ':''}batch <b>${esc(g.batch)}</b> (AI 10)`:''}. You'll confirm it on the next step.</div>`}
+function addForm(p,editId){const it=editId?db.items.find(i=>i.id===editId):null;const cat=p.cat||'Other';const loc=it?it.loc:(p.loc||catLoc(cat));const fromOff=p.src==='Open Food Facts';
+ return `<h1>${it?'Edit product':p.another?'Add another package':'Add to inventory'}</h1><form class="stack" data-f="${it?'edititem':'additem'}" ${it?`data-id="${it.id}"`:''}>
+ <div class="card"><div class="row between"><h3>Product</h3>${fromOff?'<span class="src off">Details from Open Food Facts — edit if wrong</span>':''}</div>
+ <div class="two"><label class="f">Name<input name="name" required maxlength="100" value="${esc(p.name)}"></label><label class="f">Brand<input name="brand" maxlength="60" value="${esc(p.brand)}"></label>
+ <label class="f">Category<select name="cat">${CATS.map(c=>`<option ${c===cat?'selected':''}>${c}</option>`).join('')}</select></label><label class="f">Package size<input name="size" maxlength="30" value="${esc(p.size)}" placeholder="e.g. 1 l, 500 g"></label>
+ <label class="f">Barcode<input name="gtin" inputmode="numeric" value="${esc(p.gtin)}" placeholder="optional"></label></div></div>
+ <div class="card"><h3>This package</h3><div class="two"><label class="f">Storage location<select name="loc">${Object.entries(LOC).map(([k,l])=>`<option value="${k}" ${k===loc?'selected':''}>${l}</option>`).join('')}</select></label>
+ <label class="f">Quantity (packages)<input name="qty" type="number" min="0" step="any" required value="${esc(it?it.qty:1)}"></label>
+ <label class="f">Purchase date<input name="purchase" type="date" value="${esc(it?it.purchase:todayISO())}"></label>
+ <label class="f">Price (optional)<input name="price" type="number" min="0" step="any" value="${esc(it?it.price??'':p.price??'')}" placeholder="for savings tracker"></label>
+ <label class="f">Batch / lot number<input name="batch" maxlength="40" value="${esc(it?it.batch:p.batch)}" placeholder="optional"></label>
+ <label class="f">Storage instructions<input name="store" maxlength="160" value="${esc(it?it.store:'')}" placeholder="as printed on the package"></label></div></div>
+ <div class="card"><h3>Expiry date</h3><p class="small muted">A barcode identifies the product, not this package's date, so we ask for it. Nothing is guessed.</p>
+ ${expField('fExp',it?it.exp:(p.exp||''),it?it.expSrc:(p.exp?'gs1':'manual'),it?it.expUnknown:false)}</div>
+ <div class="row"><button class="btn pri">${it?'Save changes':'Add to inventory'}</button><button type="button" class="btn ghost" data-a="${it?'mclose':'cancelform'}">Cancel</button></div></form>`}
+function expField(id,val,src,unk){return `<div class="row" style="align-items:flex-end"><label class="f" style="flex:1 1 180px;margin:0">Recorded expiry date<input type="date" id="${id}" name="exp" value="${esc(val)}" data-i="expedit"></label>
+ <label class="btn" style="cursor:pointer">${ic('camera')}Photograph date<input type="file" accept="image/*" capture="environment" class="hide" data-c="ocr" data-t="${id}"></label></div>
+ <input type="hidden" name="expSrc" id="${id}Src" value="${esc(src||'manual')}"><div id="${id}Out" class="small" style="margin-top:8px">${src==='gs1'&&val?'<span class="badge blu">Read from the package code — please confirm</span>':src==='ocr'&&val?'<span class="badge blu">Read from photo, confirmed by you</span>':''}</div>
+ <label class="chk"><input type="checkbox" name="unknown" ${unk?'checked':''}> Expiry date unknown / not printed</label>`}
+
+V.shopping=()=>{const sh=db.shopping.filter(s=>s.hid===S.hid),open=sh.filter(s=>s.status==='open').sort((a,b)=>b.at-a.at),bought=sh.filter(s=>s.status==='bought').sort((a,b)=>b.boughtAt-a.boughtAt).slice(0,15),ed=canEdit();
+ const low=active().filter(i=>(i.stock==='low'||i.stock==='out')&&!open.some(o=>o.name.toLowerCase()===pname(i).toLowerCase()));
+ const names=[...new Set(db.products.filter(p=>db.items.some(i=>i.pid===p.id&&i.hid===S.hid)).map(p=>p.name))];
+ return `<div class="row between"><h1 style="margin:0">Shopping list</h1><span class="badge gray">Shared with ${hhMembers().length} member${hhMembers().length>1?'s':''}</span></div>
+ ${ed?`<form class="card sec" data-f="shopadd"><div class="row" style="align-items:flex-end"><label class="f" style="flex:3 1 200px;margin:0">Item<input name="name" required maxlength="80" list="pl" placeholder="e.g. milk, cooking oil"></label><label class="f" style="flex:1 1 80px;margin:0">Qty<input name="qty" type="number" min="1" value="1"></label><label class="f" style="flex:1 1 100px;margin:0">Price<input name="price" type="number" min="0" step="any" placeholder="optional"></label><button class="btn pri">${ic('plus')}Add</button></div><datalist id="pl">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><p class="small muted" style="margin:8px 0 0">We check the household inventory before adding, so nobody buys what's already at home.</p></form>`:''}
+ ${low.length&&ed?`<div class="card sec"><h3>Running low at home</h3><div class="chips">${low.map(i=>`<button class="chip" data-a="addlow" data-id="${i.id}">+ ${esc(pname(i))}</button>`).join('')}</div></div>`:''}
+ <section class="sec"><h2>To buy (${open.length})</h2>${open.length?`<div class="card list">${open.map(s=>{const m=matchInv(s.name);return `<div class="li">${ed?`<label class="chk" title="Mark as purchased"><input type="checkbox" data-c="buy" data-id="${s.id}"></label>`:''}<div class="grow"><b>${esc(s.name)}</b><div class="small muted">added by ${esc(uname(s.by))} · ${ago(s.at)}${s.price?` · ${money(s.price)} each`:''}</div>${m.length?`<span class="badge amb">Already at home: ${m.reduce((a,i)=>a+(+i.qty||0),0)}</span>`:''}</div>${ed?`<span class="qty"><button data-a="sq" data-id="${s.id}" data-d="-1" aria-label="Less">−</button><span>${s.qty}</span><button data-a="sq" data-id="${s.id}" data-d="1" aria-label="More">+</button></span><button class="btn sm ghost" data-a="shopdel" data-id="${s.id}" aria-label="Remove">${ic('x')}</button>`:`<span class="badge gray">×${s.qty}</span>`}</div>`}).join('')}</div>`:'<div class="empty">Nothing to buy. Add items above, or mark products as running low in the inventory.</div>'}</section>
+ ${bought.length?`<section class="sec"><h2>Recently purchased ${ed?'<a href="#shopping" data-a="clearbought">Clear</a>':''}</h2><div class="card list">${bought.map(s=>`<div class="li"><div class="grow"><b>${esc(s.name)}</b> ×${s.qty}<div class="small muted">bought by ${esc(uname(s.boughtBy))} · ${ago(s.boughtAt)}</div></div>${ed&&!s.added?`<button class="btn sm pri" data-a="toinv" data-id="${s.id}">Add to inventory</button>`:s.added?'<span class="badge">In inventory</span>':''}</div>`).join('')}</div></section>`:''}`};
+
+V.family=()=>{const h=hh(),mem=db.members.filter(m=>m.hid===S.hid),own=role()==='owner',acts=db.activity.filter(a=>a.hid===S.hid).slice(-30).reverse(),mine=myMem().filter(m=>m.status==='accepted');
+ const pend=db.members.filter(m=>m.status==='pending'&&m.email===user().email);
+ return `<h1>Family</h1>${pend.length?`<div class="card stack" style="margin-bottom:12px"><h3>Invitations for you</h3>${pend.map(m=>`<div class="row between"><b>${esc((db.households.find(x=>x.id===m.hid)||{}).name||m.hname)}</b><span class="row"><button class="btn sm pri" data-a="accept" data-id="${m.id}">Accept</button><button class="btn sm" data-a="decline" data-id="${m.id}">Decline</button></span></div>`).join('')}</div>`:''}
+ <div class="grid"><div class="card"><h2>${esc(h.name)}</h2><p class="small muted">Invite code — share it with family members so they can join from their account.</p><div class="row between"><span class="code">${esc(h.code)}</span><button class="btn sm" data-a="copy" data-v="${esc(h.code)}">Copy</button></div>
+ ${CLOUD?`<p class="small muted" style="margin:10px 0 4px">Or send this link — it opens FRIDGEWISE and joins automatically after login:</p><div class="row"><input class="inp" style="flex:1;margin:0;min-height:40px;font-size:14px" readonly value="${esc(location.href.split(/[?#]/)[0]+'?join='+h.code)}" aria-label="Invite link"><button class="btn sm" data-a="copy" data-v="${esc(location.href.split(/[?#]/)[0]+'?join='+h.code)}">Copy link</button></div>`:''}
+ ${own?`<form data-f="invite" style="margin-top:14px"><label class="f">Or invite by email<input name="email" type="email" required placeholder="family@example.com"></label><div class="row"><select name="role" class="inp" style="flex:1;margin:0"><option value="member">Member — can add & edit</option><option value="viewer">Viewer — can only look</option></select><button class="btn navy">Invite</button></div></form>`:''}</div>
+ <div class="card"><h2>Members</h2><div class="list">${mem.map(m=>{const u=m.uid?user(m.uid):null;const c=db.items.filter(i=>i.hid===S.hid&&i.by===m.uid).length;return `<div class="li">${u?av(u,40):'<span class="av" style="width:40px;height:40px">?</span>'}<div class="grow"><b>${esc(u?u.name:m.email)}</b>${m.uid===S.uid?' <span class="muted">(you)</span>':''}<div class="small muted">${m.status==='pending'?'Invitation pending':`${c} product${c===1?'':'s'} added`}</div></div>
+ ${own&&m.uid!==S.uid?`<select class="inp" style="width:auto;margin:0;min-height:38px" data-c="role" data-id="${m.id}" aria-label="Role">${['owner','member','viewer'].map(r=>`<option ${m.role===r?'selected':''}>${r}</option>`).join('')}</select><button class="btn sm danger" data-a="memdel" data-id="${m.id}">Remove</button>`:`<span class="badge ${m.role==='owner'?'':'gray'}">${esc(m.role)}</span>`}</div>`}).join('')}</div>
+ ${!own?`<button class="btn sm danger" style="margin-top:10px" data-a="leave">Leave household</button>`:''}</div></div>
+ <section class="sec"><h2>Recent household activity</h2>${acts.length?`<div class="card list feed">${acts.map(a=>`<div class="li">${av(user(a.uid),28)}<div class="grow"><b>${esc(uname(a.uid))}</b> ${esc(a.action)} ${esc(a.item)}</div><span class="small muted">${ago(a.at)}</span></div>`).join('')}</div>`:'<div class="empty">No activity yet.</div>'}</section>
+ <section class="sec grid">${mine.length>1?`<div class="card"><h3>Switch household</h3><select class="inp" data-c="switchhh">${mine.map(m=>`<option value="${m.hid}" ${m.hid===S.hid?'selected':''}>${esc((db.households.find(x=>x.id===m.hid)||{}).name)}</option>`).join('')}</select></div>`:''}
+ <form class="card" data-f="join"><h3>Join another household</h3><div class="row"><input class="inp" style="flex:1;margin:0;text-transform:uppercase" name="code" maxlength="6" required placeholder="Invite code" aria-label="Invite code"><button class="btn">Join</button></div></form></section>`};
+
+V.notifications=()=>{const ns=db.notifs.filter(n=>n.uid===S.uid&&n.hid===S.hid).sort((a,b)=>b.at-a.at).slice(0,80);const lab={expiry:['Expiry','amb'],shopping:['Shopping','blu'],family:['Family','']};
+ return `<div class="row between"><h1 style="margin:0">Notifications</h1>${ns.some(n=>!n.read)?'<button class="btn sm" data-a="readall">Mark all read</button>':''}</div>
+ <p class="small muted">Choose which categories and how early you're reminded in <a href="#profile">Profile</a>.</p>
+ ${ns.length?`<div class="card list">${ns.map(n=>`<div class="li" style="${n.read?'opacity:.65':''}"><span class="badge ${lab[n.type][1]}">${lab[n.type][0]}</span><div class="grow">${n.read?'':'<b>'}${esc(n.msg)}${n.read?'':'</b>'}</div><span class="small muted">${ago(n.at)}</span></div>`).join('')}</div>`:'<div class="empty">No notifications. We only notify about recorded dates, shopping changes and family activity.</div>'}`};
+
+V.profile=()=>{const u=user(),p=prefs(S.uid),acts=db.activity.filter(a=>a.hid===S.hid);
+ const avoided=acts.filter(a=>a.kind==='avoided'),avVal=avoided.reduce((s,a)=>s+(a.value||0),0);
+ const its=db.items.filter(i=>i.hid===S.hid),disc=its.filter(i=>i.status==='discarded'),discVal=disc.reduce((s,i)=>s+(i.discValue||0),0);
+ const used=its.filter(i=>i.status==='consumed'&&i.price),usedVal=used.reduce((s,i)=>s+(+i.price*(+i.qty0||1)),0);
+ const mStart=new Date();mStart.setDate(1);mStart.setHours(0,0,0,0);const spend=its.filter(i=>i.price&&i.at>=mStart).reduce((s,i)=>s+(+i.price*(+i.qty0||+i.qty||1)),0);
+ return `<h1>Profile & settings</h1><div class="grid"><form class="card" data-f="profile"><div class="row">${av(u,72)}<label class="btn sm" style="cursor:pointer">Change photo<input type="file" accept="image/*" class="hide" data-c="avatar"></label></div>
+ <label class="f" style="margin-top:12px">Name<input name="name" required maxlength="60" value="${esc(u.name)}"></label><label class="f">Email<input value="${esc(u.email)}" disabled></label><p class="small muted">Role in ${esc(hh().name)}: <b>${esc(role())}</b></p><button class="btn pri">Save profile</button></form>
+ <div class="card"><h2>Notifications</h2>${[['expiry','Expiry reminders'],['shopping','Shopping updates'],['family','Family activity']].map(([k,l])=>`<label class="chk"><input type="checkbox" data-c="pref" data-k="${k}" ${p[k]?'checked':''}> ${l}</label>`).join('')}
+ <label class="f" style="margin-top:8px">Remind me this many days before a recorded date<select data-c="pref" data-k="days">${[1,2,3,5,7].map(d=>`<option ${p.days===d?'selected':''}>${d}</option>`).join('')}</select></label></div>
+ <div class="card"><h2>Savings tracker</h2><p class="small muted">Estimates from prices your household entered. An avoided purchase isn't guaranteed money saved.</p><table class="nut">
+ <tr><td>Duplicate purchases avoided</td><td>${avoided.length} · est. ${money(avVal)}</td></tr><tr><td>Value of products used from inventory</td><td>est. ${money(usedVal)}</td></tr><tr><td>Recorded value of discarded products</td><td>${money(discVal)}</td></tr><tr><td>Recorded grocery spending this month</td><td>${money(spend)}</td></tr></table></div>
+ <div class="card"><h2>Data</h2><p class="small muted">${CLOUD?'Your household data is stored in the cloud and syncs live. You can still download a copy.':'Offline demo mode: everything is stored in this browser. Export a backup or move it to another browser.'}</p><div class="row"><button class="btn" data-a="export">Export ${CLOUD?'a copy':'backup'}</button>${CLOUD?'':'<label class="btn" style="cursor:pointer">Import backup<input type="file" accept="application/json,.json" class="hide" data-c="import"></label>'}</div>
+ <div class="row" style="margin-top:14px"><button class="btn danger" data-a="logout">Log out</button></div></div></div>`};
+
+/* after-render hooks */
+A.scan=()=>{if(ui.cam&&!$('#reader video'))stopCam()};
+
+/* ---------- modal ---------- */
+function openModal(html){$('#modal').innerHTML=`<div class="mbk" data-a="mclose"><div class="mbox" role="dialog" aria-modal="true">${html}</div></div>`;const f=$('#modal input:not([type=hidden]),#modal button');}
+function closeModal(silent){if(!$('#modal').innerHTML)return;$('#modal').innerHTML='';if(ui.pending&&!silent){ui.pending=false;render()}}
+const mhead=(t,sub='')=>`<div class="mhead"><div><h2 style="margin:0">${t}</h2>${sub}</div><button class="btn sm ghost" data-a="mclose" aria-label="Close">${ic('x')}</button></div>`;
+function detail(id){const i=db.items.find(x=>x.id===id);if(!i)return closeModal();const p=prod(i.pid),ed=canEdit(),off=p.src==='Open Food Facts';
+ const srcTag=off?`<span class="src off">From Open Food Facts${p.edited?' · edited by user':''}</span>`:`<span class="src">${esc(p.src||'Entered by user')}</span>`;
+ const expSrc={ocr:'read from photo, confirmed by you',gs1:'read from package code, confirmed by you',manual:'entered by a household member'}[i.expSrc]||'';
+ openModal(`${mhead(esc(p.name),`<div class="muted">${esc([p.brand,p.size].filter(Boolean).join(' · '))}</div>`)}
+ <div class="row" style="align-items:flex-start;margin-bottom:12px">${thumb(p,96)}<div class="stack" style="flex:1;margin-top:0"><div class="row" style="gap:6px">${expBadge(i)}<span class="badge gray">${esc(LOC[i.loc])}</span></div>${ed?`<div class="row"><span class="qty"><button data-a="iq" data-id="${i.id}" data-d="-1" aria-label="Use one">−</button><span>${esc(i.qty)}</span><button data-a="iq" data-id="${i.id}" data-d="1" aria-label="Add one">+</button></span><select class="inp" style="width:auto;margin:0;min-height:38px" data-c="iloc" data-id="${i.id}" aria-label="Storage location">${Object.entries(LOC).map(([k,l])=>`<option value="${k}" ${k===i.loc?'selected':''}>${l}</option>`).join('')}</select></div>
+ <select class="inp" style="margin:0;min-height:38px" data-c="stock" data-id="${i.id}" aria-label="Stock status">${[['available','Available'],['low','Running low'],['out','Out of stock']].map(([k,l])=>`<option value="${k}" ${(i.stock||'available')===k?'selected':''}>${l}</option>`).join('')}</select>`:''}</div></div>
+ ${ed?`<div class="row" style="margin-bottom:14px"><button class="btn sm pri" data-a="consumed" data-id="${i.id}">Mark consumed</button><button class="btn sm" data-a="discarded" data-id="${i.id}">Mark discarded</button><button class="btn sm" data-a="toshop" data-id="${i.id}">${ic('cart')}To shopping list</button><button class="btn sm" data-a="another" data-id="${i.id}">${ic('plus')}Another package</button><button class="btn sm" data-a="edititem" data-id="${i.id}">Edit</button><button class="btn sm danger" data-a="remove" data-id="${i.id}">Remove</button></div>`:''}
+ <div class="card stack"><h3>This package <span class="src">Entered by household</span></h3><table class="nut"><tr><td>Quantity remaining</td><td>${esc(i.qty)}</td></tr><tr><td>Recorded expiry date</td><td>${i.exp?esc(fmtD(i.exp)):i.expUnknown?'Unknown':'Not recorded'}</td></tr>${expSrc&&i.exp?`<tr><td>Date source</td><td>${expSrc}</td></tr>`:''}<tr><td>Batch number</td><td>${esc(i.batch||'—')}</td></tr><tr><td>Purchase date</td><td>${esc(fmtD(i.purchase)||'—')}</td></tr>${i.price?`<tr><td>Price</td><td>${money(i.price)}</td></tr>`:''}<tr><td>Storage location</td><td>${esc(LOC[i.loc])}</td></tr><tr><td>Added by</td><td>${esc(uname(i.by))}, ${esc(fmtD(iso(new Date(i.at))))}</td></tr></table>
+ ${i.store?`<p class="small"><b>Storage instructions:</b> ${esc(i.store)}</p>`:''}
+ ${ed?`<details><summary style="cursor:pointer;font-weight:700;min-height:36px">Update expiry date</summary><div style="margin-top:10px">${expField('dExp',i.exp,i.expSrc,i.expUnknown)}<button class="btn sm pri" data-a="saveexp" data-id="${i.id}">Save date</button></div></details>`:''}</div>
+ <div class="card stack" style="margin-top:12px"><div class="row between"><h3 style="margin:0">Product information</h3>${srcTag}</div><table class="nut"><tr><td>Category</td><td>${esc(p.cat||'—')}</td></tr><tr><td>Barcode</td><td>${esc(p.gtin||'—')}</td></tr>${p.maker?`<tr><td>Manufacturer / origin</td><td>${esc(p.maker)}</td></tr>`:''}</table>
+ <div><b class="small">Ingredients</b><p class="small" style="margin:4px 0">${p.ingredients?esc(p.ingredients):'<span class="muted">Not available</span>'}</p></div>
+ <div><b class="small">Allergens</b><p class="small" style="margin:4px 0">${p.allergens?esc(p.allergens):'<span class="muted">Not available — check the package</span>'}</p></div>
+ <div><b class="small">Nutrition per 100 g/ml${p.serving?` · serving ${esc(p.serving)}`:''}</b>${p.nutr?`<table class="nut">${NUT.map(([k,l,u])=>`<tr><td>${l}</td><td>${p.nutr[k]!=null?esc(Math.round(p.nutr[k]*10)/10)+' '+u:'<span class="muted">not available</span>'}</td></tr>`).join('')}</table>`:'<p class="small muted" style="margin:4px 0">Nutrition data not available for this product.</p>'}</div>
+ ${i.loc==='medicine'?'<div class="note small">FRIDGEWISE only records medicine packages and their dates. It doesn\'t give medical advice — ask a pharmacist or doctor about use, doses or disposal.</div>':''}</div>`)}
+function recipeModal(id){const r=RECIPES.find(x=>x.id===id);const sv=db.saved.some(s=>s.uid===S.uid&&s.rid===id);const miss=r.ing.filter(([k])=>!haveIng(k));
+ openModal(`${mhead(esc(r.name),`<div class="muted">${r.time} min · ${r.veg?'Vegetarian':'Contains meat'}${r.al.length?' · contains '+r.al.join(', '):''}</div>`)}
+ <div class="card list">${r.ing.map(([k,t])=>{const i=haveIng(k);return `<div class="li"><div class="grow">${esc(t)}</div>${i?`<span class="badge">At home: ${esc(pname(i))}</span>`:'<span class="badge gray">Missing</span>'}</div>`}).join('')}</div>
+ <h3 style="margin-top:14px">Steps</h3><ol>${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+ <p class="small muted">Having an item in the inventory doesn't mean it's still good to eat — check it first.</p>
+ <div class="row">${miss.length&&canEdit()?`<button class="btn pri" data-a="addmissing" data-id="${id}">Add ${miss.length} missing to shopping list</button>`:''}<button class="btn" data-a="saverecipe" data-id="${id}">${ic('star')}${sv?'Saved':'Save recipe'}</button></div>`)}
+function dupModal(entry,m){const total=m.reduce((a,i)=>a+(+i.qty||0),0);
+ openModal(`${mhead('Already at home')}<p style="font-size:18px">Your household already has <b>${esc(total)}</b> ${total===1?'package':'packages'} of <b>${esc(entry.name)}</b>. Do you still want to add this item?</p>
+ <div class="card list">${m.map(i=>`<div class="li">${thumb(prod(i.pid),40)}<div class="grow"><b>${esc(pname(i))}</b><div class="small muted">${esc(LOC[i.loc])} · Qty ${esc(i.qty)} · added by ${esc(uname(i.by))}</div></div>${expBadge(i)}</div>`).join('')}</div>
+ <form data-f="dupadjust" class="row" style="margin-top:14px;align-items:flex-end"><label class="f" style="margin:0;flex:1 1 120px">Adjust quantity<input name="qty" type="number" min="1" value="${esc(entry.qty)}"></label><button class="btn">Add with this quantity</button></form>
+ <div class="row" style="margin-top:12px"><button class="btn pri" data-a="dupkeep">Keep on list</button><button class="btn danger" data-a="dupskip">Don't add it</button></div>`);ui.dup=entry}
+function receiptModal(){openModal(`${mhead('Scan a receipt','<div class="muted small">We read product lines; you confirm each one. Receipts don\'t contain expiry dates, so none are created.</div>')}
+ <label class="btn pri block" style="cursor:pointer">${ic('camera')}Photograph or upload receipt<input type="file" accept="image/*" class="hide" data-c="receipt"></label><div id="rcOut" style="margin-top:14px"></div>`)}
+
+/* ---------- actions ---------- */
+const need=()=>{if(!canEdit()){toast('Viewers can\'t change records');return false}return true};
+function addShop(e,qty){tx(()=>{db.shopping.push({id:uid(),hid:S.hid,name:e.name,qty:+qty||1,price:e.price||null,status:'open',by:S.uid,at:Date.now()});log('added to shopping list:',e.name);famNotify('shopping',`${user().name} added ${e.name} to the shopping list`)});toast(`${e.name} added to the list`)}
+function tryShop(e){const m=matchInv(e.name);if(m.length){tx(()=>{db.notifs.push({id:uid(),uid:S.uid,hid:S.hid,type:'shopping',msg:`Duplicate purchase warning: ${e.name} is already at home`,read:true,at:Date.now()})});dupModal(e,m);return}addShop(e,e.qty);render()}
+const A2={
+ authmode:b=>{ui.auth=b.dataset.m;render()},
+ go:b=>go(b.dataset.r),
+ setloc:b=>{ui.loc=b.dataset.l;ui.exp='';if(route()==='inventory')render()},
+ setexp:b=>{ui.exp=b.dataset.e;ui.loc='all'},
+ logout:async()=>{stopCam();if(CLOUD&&sb){try{await sb.auth.signOut()}catch(e){}for(const k of ORDER)db[k]=[];snap={}}setSession(null);ui.auth='login';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}render()},
+ forgot:async()=>{const em=($('[name=email]')||{}).value,out=$('#autherr');if(!CLOUD){out.textContent='Password reset needs the online version (with Supabase).';return}if(!em){out.textContent='Type your email above first.';return}const{error}=await sb.auth.resetPasswordForEmail(em.trim(),{redirectTo:location.href.split(/[?#]/)[0]});out.style.color=error?'var(--red)':'var(--green)';out.textContent=error?error.message:'Check your email for a password reset link.'},
+ mclose:(b,e)=>{if(b.classList.contains('mbk')&&e.target!==b)return;closeModal()},
+ manual:()=>{if(!need())return;ui.scan={step:'form',pref:{}};go('scan',1)},
+ receipt:()=>{if(!need())return;receiptModal()},
+ startcam:startCam, stopcam:()=>{stopCam().then(render)},
+ confirmfound:()=>{ui.scan.step='form';render()},
+ editfound:()=>{ui.scan.step='form';render()},
+ retry:()=>onCode(ui.scan.code),
+ cancelform:()=>go('inventory'),
+ pickdate:b=>{const t=b.dataset.t;$('#'+t).value=b.dataset.d;$('#'+t+'Src').value='ocr';b.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));const u=b.closest('form,.mbox').querySelector('[name=unknown]');if(u)u.checked=false},
+ open:b=>detail(b.dataset.id),
+ iq:b=>{if(!need())return;const id=b.dataset.id;tx(()=>{const i=db.items.find(x=>x.id===id);i.qty=Math.max(0,Math.round(((+i.qty||0)+ +b.dataset.d)*100)/100);log('updated quantity of',prod(i.pid).name+' to '+i.qty);if(i.qty===0){i.status='consumed';i.qty0=i.qty0||1;log('used up',prod(i.pid).name);famNotify('family',`${user().name} used up ${prod(i.pid).name}`)}});const i=db.items.find(x=>x.id===id);if(i.status!=='active'){closeModal();toast('Used up — removed from inventory');render()}else{detail(id);ui.pending=true}},
+ consumed:b=>finish(b.dataset.id,'consumed'),discarded:b=>finish(b.dataset.id,'discarded'),
+ remove:b=>{if(!need())return;const id=b.dataset.id;openModal(`${mhead('Remove this product?')}<p>This deletes the record without marking it consumed or discarded.</p><div class="row"><button class="btn danger" data-a="removeok" data-id="${id}">Remove</button><button class="btn" data-a="open" data-id="${id}">Cancel</button></div>`)},
+ removeok:b=>{tx(()=>{const i=db.items.find(x=>x.id===b.dataset.id);if(i){log('removed',prod(i.pid).name);db.items=db.items.filter(x=>x!==i)}});closeModal();render()},
+ another:b=>{const i=db.items.find(x=>x.id===b.dataset.id),p=prod(i.pid);ui.scan={step:'form',pref:{...p,pid:p.id,loc:i.loc,another:1,price:i.price}};closeModal(true);go('scan',1)},
+ edititem:b=>{const i=db.items.find(x=>x.id===b.dataset.id);openModal(mhead('')+addForm(prod(i.pid),i.id))},
+ toshop:b=>{const i=db.items.find(x=>x.id===b.dataset.id);closeModal(true);addShop({name:prod(i.pid).name,price:i.price},1);render()},
+ saveexp:b=>{if(!need())return;const id=b.dataset.id,v=$('#dExp').value,unk=$('#modal [name=unknown]').checked,src=$('#dExpSrc').value;tx(()=>{const i=db.items.find(x=>x.id===id);i.exp=unk?'':v;i.expUnknown=unk;i.expSrc=v?src:'';log('updated expiry date of',prod(i.pid).name)});toast('Expiry date saved');detail(id);ui.pending=true},
+ sq:b=>{tx(()=>{const s=db.shopping.find(x=>x.id===b.dataset.id);s.qty=Math.max(1,s.qty+ +b.dataset.d)});render()},
+ shopdel:b=>{tx(()=>{const s=db.shopping.find(x=>x.id===b.dataset.id);db.shopping=db.shopping.filter(x=>x!==s);log('removed from shopping list:',s.name)});render()},
+ addlow:b=>{const i=db.items.find(x=>x.id===b.dataset.id);addShop({name:pname(i),price:i.price},1);render()},
+ toinv:b=>{const s=db.shopping.find(x=>x.id===b.dataset.id);const p=db.products.find(p=>p.name.toLowerCase()===s.name.toLowerCase());ui.scan={step:'form',pref:p?{...p,pid:p.id,price:s.price,fromShop:s.id}:{name:s.name,price:s.price,fromShop:s.id}};go('scan',1)},
+ clearbought:(b,e)=>{e.preventDefault();tx(()=>{db.shopping=db.shopping.filter(s=>!(s.hid===S.hid&&s.status==='bought'))});render()},
+ dupkeep:()=>{const e=ui.dup;closeModal(true);addShop(e,e.qty);render()},
+ dupskip:()=>{const e=ui.dup;const last=db.items.filter(i=>i.hid===S.hid&&matchInv(e.name).some(m=>m.pid===i.pid)&&i.price).pop();const val=(e.price||(last&&+last.price)||0)*(+e.qty||1);tx(()=>{db.activity.push({id:uid(),hid:S.hid,uid:S.uid,action:'skipped buying',item:e.name+' (already at home)',kind:'avoided',value:val,at:Date.now()})});closeModal(true);toast('Not added — duplicate avoided');render()},
+ recipe:b=>recipeModal(b.dataset.id),
+ rf:b=>{ui.rf[b.dataset.k]=!ui.rf[b.dataset.k];render()},
+ addmissing:b=>{const r=RECIPES.find(x=>x.id===b.dataset.id);const miss=r.ing.filter(([k])=>!haveIng(k));tx(()=>{for(const[k]of miss){const n=ingLabel(k);if(!db.shopping.some(s=>s.hid===S.hid&&s.status==='open'&&s.name.toLowerCase()===n.toLowerCase()))db.shopping.push({id:uid(),hid:S.hid,name:n,qty:1,status:'open',by:S.uid,at:Date.now()})}log('added recipe ingredients to shopping list:',r.name);famNotify('shopping',`${user().name} added ingredients for ${r.name} to the shopping list`)});toast(`${miss.length} ingredient${miss.length>1?'s':''} added to the list`);recipeModal(r.id);ui.pending=true},
+ saverecipe:b=>{const id=b.dataset.id;tx(()=>{const ex=db.saved.find(s=>s.uid===S.uid&&s.rid===id);if(ex)db.saved=db.saved.filter(s=>s!==ex);else db.saved.push({id:uid(),uid:S.uid,rid:id})});recipeModal(id);ui.pending=true},
+ copy:b=>{navigator.clipboard&&navigator.clipboard.writeText(b.dataset.v).then(()=>toast('Code copied'),()=>toast('Copy failed — select the code instead'))},
+ memdel:b=>{const m=db.members.find(x=>x.id===b.dataset.id);tx(()=>{db.members=db.members.filter(x=>x.id!==m.id);log('removed member',m.uid?uname(m.uid):m.email)});render()},
+ leave:()=>{openModal(`${mhead('Leave household?')}<p>You'll lose access to its inventory and shopping list.</p><div class="row"><button class="btn danger" data-a="leaveok">Leave</button><button class="btn" data-a="mclose">Cancel</button></div>`)},
+ leaveok:()=>{tx(()=>{log('left the household','');db.members=db.members.filter(m=>!(m.hid===S.hid&&m.uid===S.uid))});S.hid=null;setSession(S);closeModal(true);location.hash='home';render()},
+ accept:async b=>{tx(()=>{const m=db.members.find(x=>x.id===b.dataset.id);m.uid=S.uid;m.status='accepted';S.hid=m.hid;setSession(S)});if(CLOUD){await chain;try{await pull()}catch(e){}}tx(()=>log('joined the household',''));toast('Joined!');render()},
+ decline:b=>{tx(()=>{db.members=db.members.filter(x=>x.id!==b.dataset.id)});render()},
+ readall:()=>{tx(()=>{db.notifs.forEach(n=>{if(n.uid===S.uid&&n.hid===S.hid)n.read=true})});render()},
+ export:()=>{const blob=new Blob([JSON.stringify(load(),null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fridgewise-backup-'+todayISO()+'.json';document.body.appendChild(a);a.click();a.remove()},
+ importok:()=>{try{localStorage.setItem(KEY,JSON.stringify(ui.imp));db=load();closeModal(true);if(!user()){setSession(null)}toast('Backup imported');render()}catch(e){toast('Import failed')}},
+};
+function finish(id,status){if(!need())return;tx(()=>{const i=db.items.find(x=>x.id===id);i.status=status;i.qty0=i.qty;i.doneAt=Date.now();if(status==='discarded')i.discValue=(+i.price||0)*(+i.qty||1);const n=prod(i.pid).name;log(status==='consumed'?'marked as consumed':'marked as discarded',n);famNotify('family',`${user().name} marked ${n} as ${status}`)});closeModal(true);toast(status==='consumed'?'Marked as consumed':'Marked as discarded');render()}
+
+/* forms */
+const F={
+ async login(f){const d=Object.fromEntries(new FormData(f));
+  if(CLOUD){const out=$('#autherr');out.textContent='';const{data,error}=await sb.auth.signInWithPassword({email:d.email.trim(),password:d.pw});if(error){out.textContent=/confirm/i.test(error.message)?'Please confirm your email first (check your inbox).':/Invalid/i.test(error.message)?'Wrong email or password.':error.message;return}return startSession(data.user)}
+  db=load();const u=db.users.find(x=>x.email===d.email.trim().toLowerCase());if(!u||u.pw!==await sha(d.pw+u.salt))return $('#autherr').textContent='Wrong email or password.';setSession({uid:u.id,hid:null});afterLogin()},
+ async register(f){const d=Object.fromEntries(new FormData(f));const email=d.email.trim().toLowerCase();
+  if(CLOUD){const out=$('#autherr');out.style.color='var(--red)';out.textContent='';const{data,error}=await sb.auth.signUp({email,password:d.pw,options:{data:{name:d.name.trim()},emailRedirectTo:location.href.split('#')[0]}});if(error){out.textContent=error.message;return}if(data.session)return startSession(data.user);out.style.color='var(--green)';out.textContent='Account created! Check your email and click the confirmation link, then log in.';return}
+  db=load();if(db.users.some(x=>x.email===email))return $('#autherr').textContent='An account with this email already exists here. Log in instead.';const salt=uid();const pw=await sha(d.pw+salt);const id=uid();tx(()=>{db.users.push({id,name:d.name.trim(),email,pw,salt,avatar:'',prefs:{},at:Date.now()})});setSession({uid:id,hid:null});afterLogin()},
+ createhh(f){const name=new FormData(f).get('name').trim();const id=uid();let code;do{code=Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('')}while(db.households.some(h=>h.code===code));tx(()=>{db.households.push({id,name,owner:S.uid,code,at:Date.now()});db.members.push({id:uid(),hid:id,uid:S.uid,email:user().email,role:'owner',status:'accepted',hname:name})});S.hid=id;setSession(S);tx(()=>log('created the household',name));render()},
+ join(f){doJoin(new FormData(f).get('code'))},
+ invite(f){const d=Object.fromEntries(new FormData(f));const email=d.email.trim().toLowerCase();if(db.members.some(m=>m.hid===S.hid&&(m.email===email||(m.uid&&user(m.uid)&&user(m.uid).email===email))))return toast('Already invited or a member');tx(()=>{db.members.push({id:uid(),hid:S.hid,uid:null,email,role:d.role,status:'pending',hname:hh().name});log('invited',email)});toast('Invitation created — they\'ll see it when they log in with that email');render()},
+ code(f){onCode(new FormData(f).get('code'))},
+ async newpw(f){const{error}=await sb.auth.updateUser({password:new FormData(f).get('pw')});if(error)return toast(error.message);closeModal(true);toast('Password updated')},
+ additem(f){if(!need())return;const d=Object.fromEntries(new FormData(f));const pref=ui.scan.pref||{};const unk=!!d.unknown;
+  if(!d.exp&&!unk){const o=$('#fExpOut');o.innerHTML='<span style="color:var(--red)">Enter the expiry date, photograph it, or tick "unknown".</span>';$('#fExp').focus();return}
+  let pname_;tx(()=>{let p=pref.pid&&db.products.find(x=>x.id===pref.pid);if(!p&&d.gtin)p=db.products.find(x=>x.gtin&&x.gtin===d.gtin.trim());
+   if(!p){p={id:uid(),gtin:d.gtin.trim(),name:d.name.trim(),brand:d.brand.trim(),cat:d.cat,size:d.size.trim(),img:pref.img||'',ingredients:pref.ingredients||'',allergens:pref.allergens||'',nutr:pref.nutr||null,maker:pref.maker||'',serving:pref.serving||'',src:pref.src||(pref.fromReceipt?'Receipt (confirmed by user)':'Entered by user'),by:S.uid,at:Date.now()};db.products.push(p)}
+   else{for(const k of['name','brand','cat','size']){const v=(d[k]||'').trim();if(v!==(p[k]||'')){p[k]=v;p.edited=true}}if(d.gtin&&!p.gtin)p.gtin=d.gtin.trim()}
+   db.items.push({id:uid(),hid:S.hid,pid:p.id,qty:+d.qty,loc:d.loc,exp:unk?'':d.exp,expSrc:unk||!d.exp?'':d.expSrc,expUnknown:unk,batch:d.batch.trim(),purchase:d.purchase,price:d.price===''?null:+d.price,store:d.store.trim(),stock:'available',status:'active',by:S.uid,at:Date.now()});
+   if(pref.fromShop){const s=db.shopping.find(x=>x.id===pref.fromShop);if(s)s.added=true}
+   pname_=p.name;log('added',`${p.name} ×${d.qty} to the ${LOC[d.loc]}`);famNotify('family',`${user().name} added ${p.name} to the ${LOC[d.loc]}`)});
+  toast(pname_+' added');ui.scan={step:'start'};ui.loc=d.loc;go('inventory')},
+ edititem(f){if(!need())return;const d=Object.fromEntries(new FormData(f));const id=f.dataset.id;const unk=!!d.unknown;tx(()=>{const i=db.items.find(x=>x.id===id),p=db.products.find(x=>x.id===i.pid);for(const k of['name','brand','cat','size','gtin']){const v=(d[k]||'').trim();if(v!==(p[k]||'')){p[k]=v;p.edited=true}}
+  Object.assign(i,{qty:+d.qty,loc:d.loc,exp:unk?'':d.exp,expSrc:unk||!d.exp?'':d.expSrc,expUnknown:unk,batch:d.batch.trim(),purchase:d.purchase,price:d.price===''?null:+d.price,store:d.store.trim()});log('edited',p.name)});toast('Saved');closeModal(true);render();detail(id)},
+ shopadd(f){if(!need())return;const d=Object.fromEntries(new FormData(f));const e={name:d.name.trim(),qty:+d.qty||1,price:d.price===''?null:+d.price};if(!e.name)return;tryShop(e)},
+ dupadjust(f){const q=+new FormData(f).get('qty')||1;const e=ui.dup;closeModal(true);addShop(e,q);render()},
+ profile(f){const n=new FormData(f).get('name').trim();tx(()=>{user().name=n});toast('Profile saved');render()},
+ receiptadd(f){if(!need())return;const rows=[...f.querySelectorAll('[data-row]')].filter(r=>r.querySelector('[name=on]').checked);if(!rows.length)return toast('Tick at least one line');
+  tx(()=>{for(const r of rows){const name=r.querySelector('[name=nm]').value.trim();if(!name)continue;const qty=+r.querySelector('[name=q]').value||1,loc=r.querySelector('[name=l]').value,price=r.dataset.price?+r.dataset.price:null;let p=db.products.find(x=>x.name.toLowerCase()===name.toLowerCase());if(!p){p={id:uid(),gtin:'',name,brand:'',cat:'Other',size:'',img:'',src:'Receipt (confirmed by user)',by:S.uid,at:Date.now()};db.products.push(p)}
+   db.items.push({id:uid(),hid:S.hid,pid:p.id,qty,loc,exp:'',expSrc:'',expUnknown:false,batch:'',purchase:todayISO(),price,store:'',stock:'available',status:'active',by:S.uid,at:Date.now()})}
+   log('added from a receipt',rows.length+' products');famNotify('family',`${user().name} added ${rows.length} products from a receipt`)});closeModal(true);toast(rows.length+' products added — add expiry dates from each product');go('inventory')},
+};
+const C={
+ filt:el=>{ui[el.dataset.k]=el.value;$('#invlist').innerHTML=invList()},
+ buy:el=>{if(!need())return;const id=el.dataset.id;tx(()=>{const s=db.shopping.find(x=>x.id===id);s.status='bought';s.boughtBy=S.uid;s.boughtAt=Date.now();log('bought',s.name);famNotify('family',`${user().name} bought ${s.name}`)});toast('Marked as purchased');render()},
+ iloc:el=>{const id=el.dataset.id;tx(()=>{const i=db.items.find(x=>x.id===id);i.loc=el.value;log('moved',prod(i.pid).name+' to the '+LOC[el.value])});toast('Moved to '+LOC[el.value]);ui.pending=true},
+ stock:el=>{const id=el.dataset.id;tx(()=>{const i=db.items.find(x=>x.id===id);i.stock=el.value;const n=prod(i.pid).name;if(el.value!=='available'){log('marked as '+(el.value==='low'?'running low':'out of stock'),n);famNotify('shopping',`${user().name} marked ${n} as ${el.value==='low'?'running low':'out of stock'}`)}});
+  if(el.value!=='available'){const i=db.items.find(x=>x.id===id);const n=pname(i);if(!db.shopping.some(s=>s.hid===S.hid&&s.status==='open'&&s.name.toLowerCase()===n.toLowerCase()))el.insertAdjacentHTML('afterend',`<button class="btn sm pri" data-a="toshop" data-id="${id}">Add ${esc(n)} to shopping list</button>`)}ui.pending=true},
+ role:el=>{const m=db.members.find(x=>x.id===el.dataset.id);if(el.value==='owner'&&CLOUD){sb.rpc('transfer_ownership',{p_hid:S.hid,p_uid:m.uid}).then(({error})=>{if(error){toast(error.message);render()}else{toast('Ownership transferred');tx(()=>log('made owner',uname(m.uid)));schedulePull()}});return}if(el.value==='owner'){tx(()=>{const me=db.members.find(x=>x.hid===S.hid&&x.uid===S.uid);me.role='member';const mm=db.members.find(x=>x.id===m.id);mm.role='owner';db.households.find(h=>h.id===S.hid).owner=mm.uid;log('made owner',uname(mm.uid))});toast('Ownership transferred')}else tx(()=>{db.members.find(x=>x.id===m.id).role=el.value;log('changed role of',(m.uid?uname(m.uid):m.email)+' to '+el.value)});render()},
+ switchhh:el=>{S.hid=el.value;setSession(S);location.hash='home';render()},
+ pref:el=>{const k=el.dataset.k;tx(()=>{const u=user();u.prefs=Object.assign({},u.prefs,{[k]:k==='days'?+el.value:el.checked})});toast('Saved')},
+ avatar:el=>{const f=el.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),s=160;c.width=c.height=s;const g=c.getContext('2d'),m=Math.min(img.width,img.height);g.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,s,s);const url=c.toDataURL('image/jpeg',.82);tx(()=>{user().avatar=url});URL.revokeObjectURL(img.src);render()};img.src=URL.createObjectURL(f)},
+ import:el=>{const f=el.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.users)||!Array.isArray(d.items))throw 0;ui.imp=d;openModal(`${mhead('Replace data with backup?')}<p>The backup has ${d.users.length} accounts and ${d.items.length} inventory records. Everything currently in this browser will be replaced.</p><div class="row"><button class="btn danger" data-a="importok">Replace</button><button class="btn" data-a="mclose">Cancel</button></div>`)}).catch(()=>toast('That file isn\'t a FRIDGEWISE backup'))},
+ scanfile:async el=>{const f=el.files[0];if(!f)return;const e=$('#camerr');e.textContent='Reading code from photo…';try{const H=await scanner();const h=new H.Html5Qrcode('fileScan',{formatsToSupport:H.fmts,verbose:false});const t=await h.scanFile(f,false);onCode(t)}catch(err){e.textContent='No barcode found in that photo. Try a sharper, closer picture — or type the number.'}},
+ ocr:async el=>{const f=el.files[0];if(!f)return;const t=el.dataset.t,out=$('#'+t+'Out');out.innerHTML=`<div>Reading the date… <span class="muted">(first use downloads the OCR engine, ~10 MB)</span></div><div class="prog" style="margin-top:6px"><i id="${t}P" style="width:4%"></i></div>`;
+  try{const text=await ocr(f,p=>{const b=$('#'+t+'P');if(b)b.style.width=Math.round(p*100)+'%'});const ds=findDates(text);
+   if(!ds.length){out.innerHTML='<span class="badge amb">No date found in the photo</span> Enter it manually above, or try a closer, well-lit photo.';return}
+   const lab={expiry:'Expiry',likely:'Likely expiry',date:'Date',made:'Manufactured'};
+   out.innerHTML=`<div style="margin-bottom:6px"><b>Detected — tap the expiry date to use it, then check it against the package:</b></div><div class="chips">${ds.slice(0,5).map((x,n)=>`<button type="button" class="chip" data-a="pickdate" data-t="${t}" data-d="${x.d}">${lab[x.kind]}: ${esc(fmtD(x.d))}</button>`).join('')}</div><div class="muted" style="margin-top:6px">Read: “${esc(ds.map(x=>x.txt).join(' · '))}”</div>`;
+   const best=ds[0];if(best.kind==='expiry'||best.kind==='likely'){out.querySelector('.chip').click()}}catch(e){out.innerHTML='<span class="badge red">OCR unavailable</span> Couldn\'t load the text reader (offline?). Enter the date manually.'}el.value=''},
+ receipt:async el=>{const f=el.files[0];if(!f)return;const out=$('#rcOut');out.innerHTML='<div>Reading receipt… <span class="muted">(first use downloads the OCR engine)</span></div><div class="prog" style="margin-top:6px"><i id="rcP" style="width:4%"></i></div>';
+  try{const text=await ocr(f,p=>{const b=$('#rcP');if(b)b.style.width=Math.round(p*100)+'%'});const rows=parseReceipt(text);if(!rows.length){out.innerHTML='<div class="note amb">No product lines recognised. Try a flatter, well-lit photo.</div>';return}
+   out.innerHTML=`<form data-f="receiptadd"><p class="small">Untick lines that aren't products, fix names, then add. Matched names reuse your household's products.</p><div class="list">${rows.map(r=>{const m=db.products.find(p=>toks(p.name).some(t=>t.length>3&&toks(r.name).includes(t)));const nm=m?m.name:r.name;const loc=m?catLoc(m.cat):'pantry';return `<div class="li" data-row data-price="${r.price??''}"><input type="checkbox" name="on" checked style="width:20px;height:20px;accent-color:var(--green)" aria-label="Include"><input class="inp" name="nm" value="${esc(nm)}" style="flex:2 1 160px;margin:0;min-height:40px" aria-label="Product name"><input class="inp" name="q" type="number" min="1" value="${r.qty}" style="width:70px;margin:0;min-height:40px" aria-label="Quantity"><select class="inp" name="l" style="width:auto;margin:0;min-height:40px" aria-label="Location">${Object.entries(LOC).map(([k,l])=>`<option value="${k}" ${k===loc?'selected':''}>${l}</option>`).join('')}</select>${m?'<span class="badge">matched</span>':'<span class="badge gray">new</span>'}${r.price?`<span class="small muted">${money(r.price)}</span>`:''}</div>`}).join('')}</div><button class="btn pri block" style="margin-top:12px">Add selected to inventory</button></form>`}catch(e){out.innerHTML='<div class="note red">Couldn\'t load the text reader (offline?).</div>'}},
+};
+const I={q:el=>{ui.q=el.value;$('#invlist').innerHTML=invList()},expedit:el=>{const s=$('#'+el.id+'Src');if(s&&s.value!=='ocr'&&s.value!=='gs1')s.value='manual';const u=el.closest('form,.mbox').querySelector('[name=unknown]');if(u&&el.value)u.checked=false}};
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;if(A2[a]){if(b.tagName==='BUTTON')e.preventDefault();A2[a](b,e)}});
+document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.f&&F[f.dataset.f]){e.preventDefault();F[f.dataset.f](f)}});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-c]');if(el&&C[el.dataset.c])C[el.dataset.c](el)});
+document.addEventListener('input',e=>{const el=e.target.closest('[data-i]');if(el&&I[el.dataset.i])I[el.dataset.i](el)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+/* ---------- scanner ---------- */
+async function scanner(){await loadScript('https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js');const F_=window.Html5QrcodeSupportedFormats;return {Html5Qrcode:window.Html5Qrcode,fmts:[F_.EAN_13,F_.EAN_8,F_.UPC_A,F_.UPC_E,F_.QR_CODE,F_.DATA_MATRIX,F_.CODE_128]}}
+async function startCam(){const err=$('#camerr');err.textContent='Starting camera…';
+ try{const H=await scanner();ui.cam='starting';render();const r=$('#reader');
+  const cam=new H.Html5Qrcode('reader',{formatsToSupport:H.fmts,verbose:false,experimentalFeatures:{useBarCodeDetectorIfSupported:true}});ui.cam=cam;
+  await cam.start({facingMode:'environment'},{fps:10,qrbox:(w,h)=>({width:Math.floor(Math.min(w*.85,340)),height:Math.floor(Math.min(h*.6,200))})},t=>{stopCam().then(()=>onCode(t))},()=>{});
+  const e2=$('#camerr');if(e2)e2.textContent='Point the camera at the barcode.'}
+ catch(e){ui.cam=null;render();const e2=$('#camerr');if(e2)e2.textContent=/Permission|NotAllowed/i.test(String(e))?'Camera permission was denied. Allow it in your browser settings, or scan from a photo.':/secure|https|insecure/i.test(String(e))?'The camera needs https (or localhost). Use "Scan from photo" or type the barcode.':'Camera unavailable here ('+String(e.message||e).slice(0,80)+'). Use "Scan from photo" or type the number.'}}
+async function stopCam(){const c=ui.cam;ui.cam=null;if(c&&c!=='starting'){try{await c.stop()}catch(e){}try{c.clear()}catch(e){}}}
+async function onCode(txt){txt=String(txt||'').trim();const g=parseGS1(txt);let code=g?g.gtin:txt;
+ if(!g&&!/^\d{8,14}$/.test(code)){const m=code.match(/\d{8,14}/);if(m)code=m[0];else{ui.scan={step:'form',pref:{}};go('scan',1);toast('That QR code holds text, not a product number — enter the product');return}}
+ ui.scan={step:'loading',code};go('scan',1);const res=await lookup(code);
+ if(g){res.exp=g.expISO||g.bbISO||'';res.batch=g.batch||''}
+ ui.scan={step:'found',code,pref:res,gs1:g&&(g.expISO||g.bbISO||g.batch)?g:null};if(route()==='scan')render()}
+
+boot();
+}
+</script>
+</body>
+</html>
