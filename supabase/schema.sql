@@ -209,6 +209,19 @@ revoke execute on function public.transfer_ownership(text, text) from anon;
 grant execute on function public.join_household(text) to authenticated;
 grant execute on function public.transfer_ownership(text, text) to authenticated;
 
+-- ============ TABLE ACCESS ============
+-- Newer Supabase projects don't grant table access to signed-in users automatically.
+-- Row-level security above still decides which rows each user can see or change.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on
+  public.profiles, public.households, public.members, public.products,
+  public.items, public.shopping, public.activity, public.notifs, public.saved
+  to authenticated;
+grant execute on function
+  public.is_member(text), public.can_write(text), public.is_owner(text),
+  public.shares_household(text), public.my_email()
+  to authenticated;
+
 -- ============ PROFILE ON SIGN-UP ============
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
