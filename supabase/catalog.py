@@ -231,13 +231,72 @@ def build():
         i = 'cat-' + slug(name)
         assert i not in seen, i
         seen.add(i)
-        out.append([i, name, al, cat, loc, size, brand, ''])
+        out.append([i, name, al, cat, loc, size, brand, '', *NAMES[name]])
     for name, al, cat, loc, size, brand, gtin in BARCODED:
         i = 'cat-' + gtin
         assert i not in seen, i
         seen.add(i)
-        out.append([i, name, al, cat, loc, size, brand, gtin])
+        out.append([i, name, al, cat, loc, size, brand, gtin, *NAMES[name]])
     return out
+
+
+
+
+# Display names in Uzbek and Russian (English name → (oʻzbekcha, русский)).
+NAMES = {
+ 'Milk 3.2%': ('Sut 3,2%', 'Молоко 3,2%'), 'Milk 2.5%': ('Sut 2,5%', 'Молоко 2,5%'), 'Lactose-free milk': ('Laktozasiz sut', 'Безлактозное молоко'),
+ 'Kefir': ('Kefir', 'Кефир'), 'Qatiq (katyk)': ('Qatiq', 'Катык'), 'Ayran': ('Ayron', 'Айран'), 'Plain yogurt': ('Yogurt', 'Йогурт натуральный'),
+ 'Fruit yogurt': ('Mevali yogurt', 'Йогурт фруктовый'), 'Suzma': ('Suzma', 'Сюзьма'), 'Cottage cheese (tvorog)': ('Tvorog', 'Творог'),
+ 'Sour cream (smetana)': ('Smetana', 'Сметана'), 'Qaymoq (clotted cream)': ('Qaymoq', 'Каймак'), 'Butter': ('Sariyogʻ', 'Сливочное масло'),
+ 'Hard cheese': ('Qattiq pishloq', 'Твёрдый сыр'), 'Brynza (white cheese)': ('Brinza', 'Брынза'), 'Mozzarella': ('Motsarella', 'Моцарелла'),
+ 'Processed cheese': ('Eritilgan pishloq', 'Плавленый сыр'), 'Cream': ('Qaymoq (slivki)', 'Сливки'), 'Condensed milk': ('Quyultirilgan sut', 'Сгущённое молоко'),
+ 'Eggs': ('Tuxum', 'Яйца'), 'Quail eggs': ('Bedana tuxumi', 'Перепелиные яйца'), 'Qurt (dried yogurt balls)': ('Qurt', 'Курт'),
+ 'Beef': ('Mol goʻshti', 'Говядина'), 'Lamb': ('Qoʻy goʻshti', 'Баранина'), 'Minced meat': ('Qiyma', 'Фарш'), 'Whole chicken': ('Butun tovuq', 'Курица целая'),
+ 'Chicken breast': ('Tovuq koʻkragi', 'Куриная грудка'), 'Chicken legs': ('Tovuq soni', 'Куриные окорочка'), 'Chicken wings': ('Tovuq qanoti', 'Куриные крылья'),
+ 'Qazi (horse sausage)': ('Qazi', 'Казы'), 'Sausage (kolbasa)': ('Kolbasa', 'Колбаса'), 'Frankfurters': ('Sosiska', 'Сосиски'), 'Liver': ('Jigar', 'Печень'),
+ 'Fish fillet': ('Baliq filesi', 'Рыбное филе'), 'Canned tuna': ('Tunets konservasi', 'Тунец консервированный'),
+ 'Potatoes': ('Kartoshka', 'Картофель'), 'Onions': ('Piyoz', 'Лук'), 'Carrots': ('Sabzi', 'Морковь'), 'Yellow carrots (for plov)': ('Sariq sabzi (palov uchun)', 'Жёлтая морковь (для плова)'),
+ 'Tomatoes': ('Pomidor', 'Помидоры'), 'Cucumbers': ('Bodring', 'Огурцы'), 'Bell peppers': ('Bolgar qalampiri', 'Болгарский перец'), 'Chili peppers': ('Achchiq qalampir', 'Острый перец'),
+ 'Garlic': ('Sarimsoq', 'Чеснок'), 'Cabbage': ('Karam', 'Капуста'), 'Eggplant': ('Baqlajon', 'Баклажан'), 'Zucchini': ('Qovoqcha', 'Кабачок'), 'Pumpkin': ('Qovoq', 'Тыква'),
+ 'Radish': ('Turp', 'Редис'), 'Beetroot': ('Lavlagi', 'Свёкла'), 'Mushrooms': ('Qoʻziqorin', 'Грибы'), 'Dill': ('Shivit', 'Укроп'), 'Coriander leaves': ('Kashnich', 'Кинза'),
+ 'Parsley': ('Petrushka', 'Петрушка'), 'Green onions': ('Koʻk piyoz', 'Зелёный лук'), 'Basil (rayhon)': ('Rayhon', 'Базилик'),
+ 'Lemons': ('Limon', 'Лимоны'), 'Apples': ('Olma', 'Яблоки'), 'Pears': ('Nok', 'Груши'), 'Bananas': ('Banan', 'Бананы'), 'Oranges': ('Apelsin', 'Апельсины'),
+ 'Mandarins': ('Mandarin', 'Мандарины'), 'Grapes': ('Uzum', 'Виноград'), 'Pomegranates': ('Anor', 'Гранаты'), 'Melon': ('Qovun', 'Дыня'), 'Watermelon': ('Tarvuz', 'Арбуз'),
+ 'Apricots': ('Oʻrik', 'Абрикосы'), 'Peaches': ('Shaftoli', 'Персики'), 'Cherries': ('Gilos', 'Черешня'), 'Strawberries': ('Qulupnay', 'Клубника'), 'Persimmons': ('Xurmo', 'Хурма'),
+ 'Figs': ('Anjir', 'Инжир'), 'Quince': ('Behi', 'Айва'),
+ 'Raisins': ('Mayiz', 'Изюм'), 'Dried apricots': ('Turshak', 'Курага'), 'Walnuts': ('Yongʻoq', 'Грецкие орехи'), 'Almonds': ('Bodom', 'Миндаль'), 'Pistachios': ('Pista', 'Фисташки'),
+ 'Peanuts': ('Yeryongʻoq', 'Арахис'), 'Sunflower seeds': ('Kungaboqar pistasi', 'Семечки'),
+ 'Non (Uzbek flatbread)': ('Non', 'Лепёшка'), 'Patir': ('Patir', 'Патыр'), 'Bread loaf': ('Buxanka non', 'Хлеб'), 'Toast bread': ('Tost noni', 'Тостовый хлеб'),
+ 'Lavash': ('Lavash', 'Лаваш'), 'Croissants': ('Kruassan', 'Круассаны'), 'Somsa': ('Somsa', 'Самса'), 'Cake': ('Tort', 'Торт'),
+ 'Still water': ('Gazsiz suv', 'Вода без газа'), 'Sparkling mineral water': ('Gazli mineral suv', 'Минеральная вода с газом'), 'Orange juice': ('Apelsin sharbati', 'Апельсиновый сок'),
+ 'Apple juice': ('Olma sharbati', 'Яблочный сок'), 'Compote': ('Kompot', 'Компот'), 'Green tea': ('Koʻk choy', 'Зелёный чай'), 'Black tea': ('Qora choy', 'Чёрный чай'),
+ 'Tea bags': ('Paketli choy', 'Чай в пакетиках'), 'Instant coffee': ('Eriydigan qahva', 'Растворимый кофе'), 'Ground coffee': ('Maydalangan qahva', 'Молотый кофе'),
+ 'Cocoa powder': ('Kakao', 'Какао'), 'Coca-Cola': ('Coca-Cola', 'Coca-Cola'), 'Fanta': ('Fanta', 'Fanta'), 'Sprite': ('Sprite', 'Sprite'), 'Pepsi': ('Pepsi', 'Pepsi'),
+ 'Lactel Lyogkoye Utro lactose-free milk 3.2%': ('Lactel «Lyogkoye utro» laktozasiz sut 3,2%', 'Lactel «Лёгкое утро» безлактозное 3,2%'),
+ 'Rice (devzira)': ('Guruch (devzira)', 'Рис девзира'), 'Rice (lazer)': ('Guruch (lazer)', 'Рис лазер'), 'Long-grain rice': ('Uzun donli guruch', 'Рис длиннозёрный'),
+ 'Buckwheat': ('Grechka', 'Гречка'), 'Oat flakes': ('Suli yormasi', 'Овсяные хлопья'), 'Semolina': ('Manka', 'Манка'), 'Mung beans': ('Mosh', 'Маш'),
+ 'Chickpeas': ('Noʻxat', 'Нут'), 'Red beans': ('Loviya', 'Фасоль'), 'Lentils': ('Yasmiq', 'Чечевица'), 'Spaghetti': ('Spagetti', 'Спагетти'), 'Penne pasta': ('Makaron (penne)', 'Макароны пенне'),
+ 'Vermicelli': ('Vermishel', 'Вермишель'), 'Lagman noodles': ('Lagʻmon ugrasi', 'Лапша для лагмана'), 'Instant noodles': ('Tez tayyorlanadigan ugra', 'Лапша быстрого приготовления'),
+ 'Wheat flour': ('Bugʻdoy uni', 'Пшеничная мука'), 'Breakfast cereal': ('Nonushta yormasi', 'Хлопья для завтрака'),
+ 'Sunflower oil': ('Kungaboqar yogʻi', 'Подсолнечное масло'), 'Cottonseed oil': ('Paxta yogʻi', 'Хлопковое масло'), 'Olive oil': ('Zaytun yogʻi', 'Оливковое масло'),
+ 'Salt': ('Tuz', 'Соль'), 'Sugar': ('Shakar', 'Сахар'), 'Cumin (zira)': ('Zira', 'Зира'), 'Black pepper': ('Qora murch', 'Чёрный перец'), 'Ground red pepper': ('Qizil qalampir', 'Красный молотый перец'),
+ 'Coriander seeds': ('Kashnich urugʻi', 'Кориандр'), 'Bay leaves': ('Lavr bargi', 'Лавровый лист'), 'Tomato paste': ('Tomat pastasi', 'Томатная паста'), 'Ketchup': ('Ketchup', 'Кетчуп'),
+ 'Mayonnaise': ('Mayonez', 'Майонез'), 'Mustard': ('Xantal', 'Горчица'), 'Soy sauce': ('Soya sousi', 'Соевый соус'), 'Vinegar': ('Sirka', 'Уксус'), 'Honey': ('Asal', 'Мёд'),
+ 'Jam': ('Murabbo', 'Варенье'), 'Baking powder': ('Xamir koʻpchitkich', 'Разрыхлитель'), 'Dry yeast': ('Quruq xamirturush', 'Сухие дрожжи'),
+ 'Halva': ('Holva', 'Халва'), 'Navvot (crystal sugar)': ('Navvot', 'Наввот'), 'Parvarda': ('Parvarda', 'Парварда'), 'Chocolate bar': ('Shokolad', 'Шоколад'),
+ 'Candies': ('Konfet', 'Конфеты'), 'Cookies': ('Pechenye', 'Печенье'), 'Wafers': ('Vafli', 'Вафли'), 'Crisps': ('Chips', 'Чипсы'), 'Rusks': ('Suxari', 'Сухари'),
+ 'Chuchvara (dumplings)': ('Chuchvara', 'Чучвара (пельмени)'), 'Manti': ('Manti', 'Манты'), 'Frozen vegetables': ('Muzlatilgan sabzavotlar', 'Замороженные овощи'),
+ 'Frozen berries': ('Muzlatilgan rezavorlar', 'Замороженные ягоды'), 'Frozen fish': ('Muzlatilgan baliq', 'Замороженная рыба'), 'Ice cream': ('Muzqaymoq', 'Мороженое'),
+ 'Dish soap': ('Idish yuvish vositasi', 'Средство для посуды'), 'Laundry detergent': ('Kir yuvish kukuni', 'Стиральный порошок'), 'Toilet paper': ('Hojatxona qogʻozi', 'Туалетная бумага'),
+ 'Paper towels': ('Qogʻoz sochiq', 'Бумажные полотенца'), 'Napkins': ('Salfetka', 'Салфетки'), 'Trash bags': ('Chiqindi paketlari', 'Мусорные пакеты'), 'Hand soap': ('Sovun', 'Мыло'),
+ 'Shampoo': ('Shampun', 'Шампунь'), 'Toothpaste': ('Tish pastasi', 'Зубная паста'), 'Sponges': ('Gubka', 'Губки'), 'Aluminium foil': ('Folga', 'Фольга'), 'Cling film': ('Oziq-ovqat plyonkasi', 'Пищевая плёнка'),
+ 'Paracetamol tablets': ('Paratsetamol tabletkalari', 'Парацетамол, таблетки'), 'Ibuprofen tablets': ('Ibuprofen tabletkalari', 'Ибупрофен, таблетки'),
+ 'Activated charcoal': ('Faollashtirilgan koʻmir', 'Активированный уголь'), 'Adhesive plasters': ('Plastir', 'Пластырь'), 'Bandage': ('Bint', 'Бинт'), 'Iodine solution': ('Yod eritmasi', 'Раствор йода'),
+ 'Hydrogen peroxide': ('Vodorod peroksidi', 'Перекись водорода'), 'Brilliant green (zelyonka)': ('Zelyonka', 'Зелёнка'), 'Oral rehydration salts': ('Regidratatsiya tuzlari', 'Соли для регидратации'),
+ 'Hydrolife Eco sparkling mineral water': ('Hydrolife Eco gazli mineral suv', 'Hydrolife Eco минеральная вода с газом'), 'PureMilky': ('PureMilky', 'PureMilky'), 'Engil': ('Engil', 'Engil'),
+ 'Gerkules oat flakes': ('Gerkules suli yormasi', 'Геркулес'), 'Bruni Krember': ('Bruni Krember', 'Bruni Krember'), 'Zarqand sweets': ('Zarqand shirinliklari', 'Сладости Zarqand'),
+ 'Mustard (gorchitsa)': ('Xantal', 'Горчица'), 'Suxarik (rusks)': ('Suxarik', 'Сухарики'), 'Baby porridge (kasha)': ('Bolalar boʻtqasi', 'Детская каша'),
+}
 
 
 if __name__ == '__main__':
@@ -248,8 +307,8 @@ if __name__ == '__main__':
              '-- Run in Supabase → SQL Editor after schema.sql. Safe to run again.',
              'insert into public.products (id, gtin, d) values']
     vals = []
-    for i, name, al, c, loc, size, brand, gtin in cat:
-        d = {'name': name, 'brand': brand, 'cat': c, 'size': size, 'aliases': al, 'dloc': loc,
+    for i, name, al, c, loc, size, brand, gtin, uz, ru in cat:
+        d = {'name': name, 'name_uz': uz, 'name_ru': ru, 'brand': brand, 'cat': c, 'size': size, 'aliases': al + ' ' + uz.lower() + ' ' + ru.lower(), 'dloc': loc,
              'src': 'FRIDGEWISE catalogue', 'at': 0}
         g = "'%s'" % gtin if gtin else 'null'
         vals.append("  ('%s', %s, $j$%s$j$::jsonb)" % (i, g, json.dumps(d, ensure_ascii=False)))
@@ -264,3 +323,4 @@ if __name__ == '__main__':
     assert n == 1, 'CATALOG marker not found in index.html'
     p.write_text(html)
     print(len(cat), 'products written')
+

@@ -16,6 +16,8 @@ A shared household inventory and grocery app. Scan products, record expiry dates
 - Use First with recipe ideas from what you already have
 - Notifications, a savings tracker and receipt scanning
 - Live sync between family members' phones (Supabase)
+- Interface in English, Oʻzbekcha and Русский, including dates, catalogue product names and recipes
+- Five colour themes (Fresh, Midnight, Olive, Golden, Dusk), a 3D fridge on the home screen that opens onto your real stock, and motion that switches off when the device asks for reduced motion
 
 ## Two modes
 
@@ -52,6 +54,7 @@ GitHub Pages: **Settings → Pages → Deploy from a branch → `main` / root**.
 - `config.js`: Supabase connection settings
 - `supabase/catalog.py`: the product catalogue. Edit it, then run `python3 supabase/catalog.py` to regenerate `seed.sql` and the list inside `index.html`
 - `supabase/seed.sql`: loads the catalogue into Supabase
+- `i18n/strings.py`: all Uzbek and Russian translations. Edit, then run `python3 i18n/strings.py` to update `index.html`
 - `supabase/schema.sql`: tables, row-level security rules, the join and ownership-transfer functions, and realtime setup
 
 ## Not done yet
