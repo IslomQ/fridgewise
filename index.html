@@ -203,7 +203,7 @@ function loadingHTML(t,err){return `<div style="min-height:100vh;display:grid;pl
 async function boot(){const jp=new URLSearchParams(location.search).get('join');if(jp)ui.joinCode=jp.trim().toUpperCase().slice(0,6);
  if(!CLOUD){if(S&&user())return afterLogin();return render()}
  app.innerHTML=loadingHTML('Connecting…');
- try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js')}catch(e){app.innerHTML=loadingHTML('Could not load the connection library. Check your internet.',1);return}
+ try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js')}catch(e){app.innerHTML=loadingHTML('Could not load the connection library. Check your internet.',1);return}
  sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
  sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')setTimeout(()=>openModal(`${mhead('Set a new password')}<form data-f="newpw"><label class="f">New password<input name="pw" type="password" minlength="6" required autocomplete="new-password"></label><button class="btn pri block">Save password</button></form>`),400)});
  let session=null;try{session=(await sb.auth.getSession()).data.session}catch(e){}
